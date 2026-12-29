@@ -8,6 +8,7 @@ import { z } from "zod";
 import { requirePermission } from "../auth.js";
 import { db } from "../db/index.js";
 import { clients, JOB_STATUSES, jobItems, jobs, services, users, vehicles } from "../db/schema.js";
+import { publish } from "../live.js";
 import { deleteFiles } from "../storage.js";
 import { photoFilesOfJob } from "./photos.js";
 import { moneySchema } from "./services.js";
@@ -166,6 +167,7 @@ export async function jobRoutes(app: FastifyInstance) {
       await tx.insert(jobItems).values(rows.map((r) => ({ ...r, jobId: job.id })));
       return job.id;
     });
+    publish({ type: "job", id });
     return reply.code(201).send(await loadJob(id));
   });
 
@@ -188,6 +190,7 @@ export async function jobRoutes(app: FastifyInstance) {
       return true;
     });
     if (!found) return reply.code(404).send({ error: "not_found" });
+    publish({ type: "job", id });
     return loadJob(id);
   });
 
@@ -196,6 +199,7 @@ export async function jobRoutes(app: FastifyInstance) {
     const { status } = statusBody.parse(request.body);
     const [job] = await db.update(jobs).set({ status, updatedAt: new Date() }).where(eq(jobs.id, id)).returning({ id: jobs.id });
     if (!job) return reply.code(404).send({ error: "not_found" });
+    publish({ type: "job", id });
     return loadJob(id);
   });
 
@@ -206,6 +210,7 @@ export async function jobRoutes(app: FastifyInstance) {
     const [deleted] = await db.delete(jobs).where(eq(jobs.id, id)).returning({ id: jobs.id });
     if (!deleted) return reply.code(404).send({ error: "not_found" });
     await deleteFiles(files);
+    publish({ type: "job", id });
     return reply.code(204).send();
   });
 }

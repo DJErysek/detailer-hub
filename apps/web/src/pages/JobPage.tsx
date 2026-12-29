@@ -11,6 +11,7 @@ import { StatusBadge } from "../components/JobList";
 import { JobPhotos } from "../components/JobPhotos";
 import { vehicleLabel } from "../components/VehicleForm";
 import { useFormat } from "../format";
+import { useLiveEvents } from "../live";
 
 // The usual next step, offered as the big button.
 const NEXT_STATUS: Partial<Record<JobStatus, JobStatus>> = { new: "in_progress", in_progress: "done", done: "picked_up" };
@@ -26,11 +27,19 @@ export function JobPage() {
   const [notFound, setNotFound] = useState(false);
   const [editing, setEditing] = useState(false);
 
-  useEffect(() => {
+  const load = () =>
     api<Job>(`/jobs/${id}`)
       .then(setJob)
       .catch(() => setNotFound(true));
-  }, [id]);
+
+  useEffect(() => {
+    load();
+  }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Changed on another device → show the new version (deleted → "not found").
+  useLiveEvents((e) => {
+    if ((e.type === "job" && e.id === id) || e.type === "reconnected") load();
+  });
 
   if (notFound) return <p className="text-muted">{t("jobs.notFound")}</p>;
   if (!job) return <p className="text-muted">{t("common.loading")}</p>;

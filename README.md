@@ -39,6 +39,8 @@ Made for phones – the studio uses it next to the car.
 - [x] Price list of services (old jobs keep the price they were made with)
 - [x] Jobs: services with an automatic total, assigned employee, date, statuses (new → in progress → ready → picked up)
 - [x] Before/after photos with a comparison slider – shrunk on the phone before upload (fast on poor signal, GPS data removed), private to logged-in staff
+- [x] "Ready for pickup" text message with car and amount filled in – sent from the studio's phone, no SMS gateway
+- [x] Live updates: a job changed on one device refreshes on every other open device (Server-Sent Events)
 - [ ] Vehicle intake protocol (PDF) with damage map and client signature
 - [ ] Offline mode with background sync
 - [ ] Client status link

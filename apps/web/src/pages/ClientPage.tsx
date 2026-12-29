@@ -8,6 +8,7 @@ import { useDialog } from "../components/Dialog";
 import { useCan } from "../auth";
 import { ClientForm } from "../components/ClientForm";
 import { JobList } from "../components/JobList";
+import { useLiveEvents } from "../live";
 import { VehicleForm, vehicleLabel } from "../components/VehicleForm";
 
 export function ClientPage() {
@@ -25,6 +26,10 @@ export function ClientPage() {
 
   const [jobs, setJobs] = useState<JobSummary[] | null>(null);
   const canViewJobs = can("jobs.view");
+  // A job of this client changed on another device → reload the list.
+  useLiveEvents((e) => {
+    if (canViewJobs && e.type !== "photos") api<JobSummary[]>(`/jobs?clientId=${id}`).then(setJobs);
+  });
 
   useEffect(() => {
     api<Client>(`/clients/${id}`)

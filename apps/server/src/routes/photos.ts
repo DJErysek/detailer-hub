@@ -9,6 +9,7 @@ import { z } from "zod";
 import { requirePermission } from "../auth.js";
 import { db } from "../db/index.js";
 import { jobPhotos, jobs, PHOTO_KINDS, users } from "../db/schema.js";
+import { publish } from "../live.js";
 import { deleteFiles, detectImageType, readFile, saveFile } from "../storage.js";
 
 const idParams = z.object({ id: z.uuid() });
@@ -75,6 +76,7 @@ export async function photoRoutes(app: FastifyInstance) {
           uploadedBy: request.currentUser!.id,
         })
         .returning({ id: jobPhotos.id });
+      publish({ type: "photos", jobId: id });
       return reply.code(201).send({ id: saved.id, kind });
     } catch (err) {
       // E.g. the job was deleted meanwhile – do not leave files nobody points to.
@@ -105,6 +107,7 @@ export async function photoRoutes(app: FastifyInstance) {
     const [deleted] = await db.delete(jobPhotos).where(eq(jobPhotos.id, id)).returning();
     if (!deleted) return reply.code(404).send({ error: "not_found" });
     await deleteFiles([deleted.fileName, deleted.thumbName]);
+    publish({ type: "photos", jobId: deleted.jobId });
     return reply.code(204).send();
   });
 }

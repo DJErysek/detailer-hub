@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { api, ApiError } from "../api";
 import { useDialog } from "./Dialog";
 import { useFormat } from "../format";
+import { useLiveEvents } from "../live";
 import { photoUrl, uploadPhoto, type Photo, type PhotoKind } from "../photos";
 import { BeforeAfterSlider } from "./BeforeAfterSlider";
 
@@ -21,6 +22,10 @@ export function JobPhotos({ jobId, canUpload }: { jobId: string; canUpload: bool
   const [compare, setCompare] = useState<{ before?: string; after?: string }>({});
 
   const load = useCallback(() => api<Photo[]>(`/jobs/${jobId}/photos`).then(setPhotos), [jobId]);
+  // A photo added or removed on another device → reload the gallery.
+  useLiveEvents((e) => {
+    if ((e.type === "photos" && e.jobId === jobId) || e.type === "reconnected") load();
+  });
   useEffect(() => {
     load();
   }, [load]);

@@ -5,6 +5,7 @@ import { Link } from "react-router";
 import { api, JOB_STATUSES, type JobSummary } from "../api";
 import { useCan } from "../auth";
 import { JobList } from "../components/JobList";
+import { useLiveEvents } from "../live";
 
 const FILTERS = ["open", ...JOB_STATUSES, "all"] as const;
 type Filter = (typeof FILTERS)[number];
@@ -16,6 +17,11 @@ export function JobsPage() {
   const [filter, setFilter] = useState<Filter>(() => (sessionStorage.getItem("jobsFilter") as Filter) ?? "open");
   const [query, setQuery] = useState("");
   const [jobs, setJobs] = useState<JobSummary[] | null>(null);
+  // Bumped when a job changes on another device → the list reloads.
+  const [version, setVersion] = useState(0);
+  useLiveEvents((e) => {
+    if (e.type !== "photos") setVersion((v) => v + 1);
+  });
 
   useEffect(() => {
     sessionStorage.setItem("jobsFilter", filter);
@@ -24,7 +30,7 @@ export function JobsPage() {
     if (query) params.set("q", query);
     const timer = setTimeout(() => api<JobSummary[]>(`/jobs?${params}`).then(setJobs), 250);
     return () => clearTimeout(timer);
-  }, [filter, query]);
+  }, [filter, query, version]);
 
   return (
     <div className="space-y-5">
