@@ -6,6 +6,25 @@ Open-source PWA for car detailing studios: clients, vehicles, jobs and before/af
 
 > 🚧 Work in progress – see the roadmap below.
 
+## Screenshots
+
+Made for phones – the studio uses it next to the car.
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/jobs.jpg" width="240" alt="List of jobs with statuses"><br><sub>Jobs and their status</sub></td>
+    <td align="center"><img src="docs/screenshots/job.jpg" width="240" alt="Job details with services and total"><br><sub>A job: services, total, who and when</sub></td>
+    <td align="center"><img src="docs/screenshots/photos.jpg" width="240" alt="Before and after comparison slider"><br><sub>Before / after slider</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/new-job.jpg" width="240" alt="Creating a job from the price list"><br><sub>New job from the price list</sub></td>
+    <td align="center"><img src="docs/screenshots/client.jpg" width="240" alt="Client card with one-tap call and SMS"><br><sub>Client card: call / SMS in one tap</sub></td>
+    <td align="center"><img src="docs/screenshots/roles.jpg" width="240" alt="Roles and permissions editor"><br><sub>Roles and permissions</sub></td>
+  </tr>
+</table>
+
+<sub>All people, phone numbers and plates in the screenshots are made up; the car pictures are drawn placeholders.</sub>
+
 ## Features
 
 - [x] Starter owner account with forced name / login / password change on first login

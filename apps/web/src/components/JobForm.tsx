@@ -82,10 +82,16 @@ export function JobForm({
         {services.length === 0 ? (
           <p className="text-sm text-muted">{t("jobs.noServices")}</p>
         ) : (
-          <div className="flex flex-wrap gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {services.map((s) => (
-              <button type="button" key={s.id} className="btn-ghost text-sm" onClick={() => addItem(s)}>
-                + {s.name} · {format.money(s.price)}
+              <button
+                type="button"
+                key={s.id}
+                className="rounded-lg border border-border px-3 py-2 text-left text-sm leading-tight hover:border-accent"
+                onClick={() => addItem(s)}
+              >
+                <span className="block">+ {s.name}</span>
+                <span className="mt-0.5 block text-xs text-muted">{format.money(s.price)}</span>
               </button>
             ))}
           </div>
