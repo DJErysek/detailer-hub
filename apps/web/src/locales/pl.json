@@ -311,5 +311,36 @@
     "rankingDone_few": "gotowe: {{count}}",
     "rankingDone_many": "gotowe: {{count}}",
     "rankingDone_other": "gotowe: {{count}}"
+  },
+  "intake": {
+    "title": "Protokół przyjęcia",
+    "mileage": "Przebieg",
+    "fuel": "Poziom paliwa",
+    "fuelLevels": {
+      "0": "Rezerwa",
+      "1": "¼",
+      "2": "½",
+      "3": "¾",
+      "4": "Pełny"
+    },
+    "damage": "Uszkodzenia i uwagi",
+    "damageHint": "np. rysa na tylnym zderzaku, odprysk na masce",
+    "items": "Rzeczy pozostawione w aucie",
+    "itemsHint": "np. fotelik dziecięcy, dokumenty, parasol",
+    "notGiven": "Nie podano",
+    "signature": "Podpis klienta",
+    "notSigned": "Klient jeszcze nie podpisał. Może podpisać palcem na ekranie albo długopisem na wydrukowanym protokole.",
+    "signOnScreen": "Podpisz na ekranie",
+    "signedAt": "Podpisano na ekranie: {{date}}",
+    "statement": "Klient potwierdza, że opisany stan pojazdu jest zgodny z rzeczywistością, i zleca wykonanie wymienionych usług.",
+    "signHere": "Podpisz tutaj",
+    "clear": "Wyczyść",
+    "confirmSignature": "Zatwierdź podpis",
+    "signatureFailed": "Nie udało się zapisać podpisu. Spróbuj jeszcze raz.",
+    "print": "Drukuj",
+    "savePdf": "Zapisz PDF",
+    "locked": "Protokół podpisany – nie można go już zmienić. Możesz go wydrukować albo zapisać jako PDF.",
+    "confirmSign": "Po podpisaniu protokołu nie będzie można go zmienić. Sprawdź z klientem, czy wszystko się zgadza.",
+    "signLocks": "Po zatwierdzeniu podpisu protokołu nie da się już zmienić."
   }
 }

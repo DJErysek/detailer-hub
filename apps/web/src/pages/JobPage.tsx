@@ -7,6 +7,7 @@ import { BackLink } from "../components/BackLink";
 import { useDialog } from "../components/Dialog";
 import { useCan } from "../auth";
 import { JobForm } from "../components/JobForm";
+import { JobIntake } from "../components/JobIntake";
 import { StatusBadge } from "../components/JobList";
 import { JobPhotos } from "../components/JobPhotos";
 import { vehicleLabel } from "../components/VehicleForm";
@@ -237,6 +238,8 @@ export function JobPage() {
           </div>
         )}
       </section>
+
+      <JobIntake jobId={job.id} canEdit={canEdit} />
 
       <JobPhotos jobId={job.id} canUpload={can("photos.upload")} />
 

@@ -3,7 +3,7 @@
 // sent by the browser – so nobody can write outside the upload folder.
 import { randomUUID } from "node:crypto";
 import { createReadStream } from "node:fs";
-import { mkdir, rm, writeFile } from "node:fs/promises";
+import { readFile as readWhole, mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { env } from "./env.js";
 
@@ -35,6 +35,12 @@ const SAFE_NAME = /^[0-9a-f-]{36}\.(jpg|png|webp)$/;
 export function readFile(name: string) {
   if (!SAFE_NAME.test(name)) throw new Error("unsafe file name");
   return createReadStream(path.join(root, name));
+}
+
+// The whole file at once (small files only, e.g. thumbnails for a PDF).
+export function readFileBuffer(name: string) {
+  if (!SAFE_NAME.test(name)) throw new Error("unsafe file name");
+  return readWhole(path.join(root, name));
 }
 
 export async function deleteFiles(names: string[]) {

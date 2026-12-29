@@ -43,7 +43,7 @@ Made for phones – the studio uses it next to the car.
 - [x] Live updates: a job changed on one device refreshes on every other open device (Server-Sent Events)
 - [x] Warning before "ready for pickup" when an "after" photo is missing; job history (who created it, who changed the status) behind its own permission
 - [x] Dashboard for the last 24 h / 7 / 14 / 30 days / year: jobs by status, revenue, average job value and jobs over 24 h past their date; employees see their own work
-- [ ] Vehicle intake protocol (PDF) with damage map and client signature
+- [x] Vehicle intake protocol: mileage, fuel level, damage, items left in the car and "before" photos, signed by the client with a finger on the screen (or on paper) – locked once signed, printable / downloadable as a PDF generated on the server (PDFKit)
 - [ ] Offline mode with background sync
 - [ ] Client status link
 
@@ -52,7 +52,7 @@ Made for phones – the studio uses it next to the car.
 | Part | Technology |
 | --- | --- |
 | Frontend | React, TypeScript, Vite, Tailwind CSS, vite-plugin-pwa, i18next |
-| Backend | Node.js, Fastify, Drizzle ORM, Zod |
+| Backend | Node.js, Fastify, Drizzle ORM, Zod, PDFKit |
 | Database | PostgreSQL |
 | Dev tooling | Docker Compose, npm workspaces |
 

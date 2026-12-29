@@ -1,0 +1,185 @@
+// Vehicle intake protocol: mileage, fuel, damage, items left in the car,
+// the client's signature and the protocol as a PDF.
+//   jobs.view – see the protocol and download the PDF
+//   jobs.edit – fill it in and sign it
+//
+// A signed protocol is final: the client signed exactly what they saw, so
+// after signing nothing can be changed – it can only be printed or saved as
+// a PDF. The database enforces this too (0009_lock_signed_intake.sql).
+import { and, asc, eq } from "drizzle-orm";
+import type { FastifyInstance } from "fastify";
+import { z } from "zod";
+import { requirePermission } from "../auth.js";
+import { db } from "../db/index.js";
+import { clients, jobIntakes, jobItems, jobPhotos, jobs, vehicles } from "../db/schema.js";
+import { publish } from "../live.js";
+import { buildProtocol } from "../protocol.js";
+import { detectImageType, readFileBuffer } from "../storage.js";
+
+const idParams = z.object({ id: z.uuid() });
+
+const optionalText = z
+  .string()
+  .trim()
+  .max(2000)
+  .nullish()
+  .transform((v) => v || null);
+const intakeBody = z.object({
+  mileage: z.number().int().min(0).max(9_999_999).nullish().transform((v) => v ?? null),
+  fuel: z.number().int().min(0).max(4).nullish().transform((v) => v ?? null),
+  damage: optionalText,
+  items: optionalText,
+});
+// The signature comes as a PNG "data URL" from a <canvas>: data:image/png;base64,…
+const signatureBody = z.object({ image: z.string().startsWith("data:image/png;base64,").max(700_000) });
+const pdfQuery = z.object({
+  lang: z.enum(["pl", "en"]).default("pl"),
+  tz: z.string().max(64).default("Europe/Warsaw"),
+  download: z.enum(["0", "1"]).default("0"), // 1 = save as a file instead of opening
+});
+
+const canView = requirePermission("jobs.view");
+const canEdit = requirePermission("jobs.edit");
+const MAX_PHOTOS = 12;
+
+async function jobExists(id: string) {
+  const [job] = await db.select({ id: jobs.id }).from(jobs).where(eq(jobs.id, id));
+  return Boolean(job);
+}
+
+async function isSigned(jobId: string) {
+  const [row] = await db.select({ signedAt: jobIntakes.signedAt }).from(jobIntakes).where(eq(jobIntakes.jobId, jobId));
+  return Boolean(row?.signedAt);
+}
+
+async function loadIntake(jobId: string) {
+  const [row] = await db
+    .select({
+      mileage: jobIntakes.mileage,
+      fuel: jobIntakes.fuel,
+      damage: jobIntakes.damage,
+      items: jobIntakes.items,
+      signedAt: jobIntakes.signedAt,
+      updatedAt: jobIntakes.updatedAt,
+    })
+    .from(jobIntakes)
+    .where(eq(jobIntakes.jobId, jobId));
+  return row ?? { mileage: null, fuel: null, damage: null, items: null, signedAt: null, updatedAt: null };
+}
+
+// A time zone the computer knows, otherwise Poland's.
+function safeTimeZone(tz: string) {
+  try {
+    new Intl.DateTimeFormat("en", { timeZone: tz });
+    return tz;
+  } catch {
+    return "Europe/Warsaw";
+  }
+}
+
+export async function intakeRoutes(app: FastifyInstance) {
+  app.get("/api/jobs/:id/intake", { preHandler: canView }, async (request, reply) => {
+    const { id } = idParams.parse(request.params);
+    if (!(await jobExists(id))) return reply.code(404).send({ error: "not_found" });
+    return loadIntake(id);
+  });
+
+  app.put("/api/jobs/:id/intake", { preHandler: canEdit }, async (request, reply) => {
+    const { id } = idParams.parse(request.params);
+    const body = intakeBody.parse(request.body);
+    if (!(await jobExists(id))) return reply.code(404).send({ error: "not_found" });
+
+    const [old] = await db.select().from(jobIntakes).where(eq(jobIntakes.jobId, id));
+    if (old?.signedAt) return reply.code(409).send({ error: "protocol_signed" });
+    const changed =
+      !old || old.mileage !== body.mileage || old.fuel !== body.fuel || old.damage !== body.damage || old.items !== body.items;
+    if (!changed) return loadIntake(id);
+
+    const values = { ...body, updatedBy: request.currentUser!.id, updatedAt: new Date() };
+    await db
+      .insert(jobIntakes)
+      .values({ jobId: id, ...values })
+      .onConflictDoUpdate({ target: jobIntakes.jobId, set: values });
+    publish({ type: "job", id });
+    return loadIntake(id);
+  });
+
+  app.put("/api/jobs/:id/intake/signature", { preHandler: canEdit }, async (request, reply) => {
+    const { id } = idParams.parse(request.params);
+    const { image } = signatureBody.parse(request.body);
+    if (!(await jobExists(id))) return reply.code(404).send({ error: "not_found" });
+    const png = Buffer.from(image.slice("data:image/png;base64,".length), "base64");
+    if (detectImageType(png)?.type !== "image/png") return reply.code(400).send({ error: "not_an_image" });
+    if (await isSigned(id)) return reply.code(409).send({ error: "protocol_signed" });
+
+    const values = { signature: png, signedAt: new Date(), updatedBy: request.currentUser!.id, updatedAt: new Date() };
+    await db
+      .insert(jobIntakes)
+      .values({ jobId: id, ...values })
+      .onConflictDoUpdate({ target: jobIntakes.jobId, set: values });
+    publish({ type: "job", id });
+    return loadIntake(id);
+  });
+
+  app.get("/api/jobs/:id/intake/signature.png", { preHandler: canView }, async (request, reply) => {
+    const { id } = idParams.parse(request.params);
+    const [row] = await db.select({ signature: jobIntakes.signature }).from(jobIntakes).where(eq(jobIntakes.jobId, id));
+    if (!row?.signature) return reply.code(404).send({ error: "not_found" });
+    return reply.type("image/png").header("Cache-Control", "private, no-store").send(row.signature);
+  });
+
+  // The protocol as a PDF: opened in the browser (to print) or, with
+  // ?download=1, saved as a file.
+  app.get("/api/jobs/:id/protocol.pdf", { preHandler: canView }, async (request, reply) => {
+    const { id } = idParams.parse(request.params);
+    const { lang, tz, download } = pdfQuery.parse(request.query);
+
+    const [job] = await db
+      .select({
+        number: jobs.number,
+        createdAt: jobs.createdAt,
+        scheduledAt: jobs.scheduledAt,
+        notes: jobs.notes,
+        client: { name: clients.name, phone: clients.phone, email: clients.email },
+        vehicle: { make: vehicles.make, model: vehicles.model, plate: vehicles.plate, year: vehicles.year, color: vehicles.color },
+      })
+      .from(jobs)
+      .innerJoin(vehicles, eq(jobs.vehicleId, vehicles.id))
+      .innerJoin(clients, eq(vehicles.clientId, clients.id))
+      .where(eq(jobs.id, id));
+    if (!job) return reply.code(404).send({ error: "not_found" });
+
+    const [items, [intake], photoRows] = await Promise.all([
+      db
+        .select({ name: jobItems.name, price: jobItems.price })
+        .from(jobItems)
+        .where(eq(jobItems.jobId, id))
+        .orderBy(asc(jobItems.position)),
+      db.select().from(jobIntakes).where(eq(jobIntakes.jobId, id)),
+      db
+        .select({ thumbName: jobPhotos.thumbName })
+        .from(jobPhotos)
+        .where(and(eq(jobPhotos.jobId, id), eq(jobPhotos.kind, "before")))
+        .orderBy(asc(jobPhotos.createdAt))
+        .limit(MAX_PHOTOS),
+    ]);
+    // A missing file must not stop the protocol – that photo is just left out.
+    const photos: Buffer[] = [];
+    for (const file of await Promise.all(photoRows.map((p) => readFileBuffer(p.thumbName).catch(() => null)))) {
+      if (file && ["image/jpeg", "image/png"].includes(detectImageType(file)?.type ?? "")) photos.push(file);
+    }
+
+    const me = request.currentUser!;
+    const pdf = await buildProtocol(
+      { ...job, items, intake: intake ?? null, photos, employee: `${me.firstName} ${me.lastName}` },
+      lang,
+      safeTimeZone(tz),
+    );
+    const fileName = `${lang === "pl" ? "protokol" : "intake-protocol"}-${job.number}.pdf`;
+    return reply
+      .type("application/pdf")
+      .header("Content-Disposition", `${download === "1" ? "attachment" : "inline"}; filename="${fileName}"`)
+      .header("Cache-Control", "private, no-store")
+      .send(pdf);
+  });
+}

@@ -295,5 +295,36 @@
     "rankingEmpty": "Nobody closed or marked a job as ready in this period.",
     "rankingDone_one": "ready: {{count}}",
     "rankingDone_other": "ready: {{count}}"
+  },
+  "intake": {
+    "title": "Intake protocol",
+    "mileage": "Mileage",
+    "fuel": "Fuel level",
+    "fuelLevels": {
+      "0": "Reserve",
+      "1": "¼",
+      "2": "½",
+      "3": "¾",
+      "4": "Full"
+    },
+    "damage": "Damage and remarks",
+    "damageHint": "e.g. scratch on the rear bumper, chip on the bonnet",
+    "items": "Items left in the car",
+    "itemsHint": "e.g. child seat, documents, umbrella",
+    "notGiven": "Not given",
+    "signature": "Client's signature",
+    "notSigned": "The client hasn't signed yet. They can sign with a finger on the screen or with a pen on the printed protocol.",
+    "signOnScreen": "Sign on screen",
+    "signedAt": "Signed on screen: {{date}}",
+    "statement": "The client confirms that the described condition of the vehicle is accurate and orders the listed services.",
+    "signHere": "Sign here",
+    "clear": "Clear",
+    "confirmSignature": "Confirm signature",
+    "signatureFailed": "Couldn't save the signature. Please try again.",
+    "print": "Print",
+    "savePdf": "Save PDF",
+    "locked": "Protocol signed – it can no longer be changed. You can print it or save it as a PDF.",
+    "confirmSign": "Once signed, the protocol can't be changed. Check with the client that everything is correct.",
+    "signLocks": "After the signature is confirmed, the protocol can no longer be changed."
   }
 }

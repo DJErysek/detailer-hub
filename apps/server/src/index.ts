@@ -11,6 +11,7 @@ import { liveRoutes } from "./live.js";
 import { dashboardRoutes } from "./routes/dashboard.js";
 import { authRoutes } from "./routes/auth.js";
 import { clientRoutes } from "./routes/clients.js";
+import { intakeRoutes } from "./routes/intake.js";
 import { jobRoutes } from "./routes/jobs.js";
 import { photoRoutes } from "./routes/photos.js";
 import { roleRoutes } from "./routes/roles.js";
@@ -52,6 +53,7 @@ await app.register(clientRoutes);
 await app.register(serviceRoutes);
 await app.register(jobRoutes);
 await app.register(photoRoutes);
+await app.register(intakeRoutes);
 await app.register(liveRoutes);
 await app.register(dashboardRoutes);
 

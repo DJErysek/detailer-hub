@@ -1,6 +1,9 @@
 // TypeScript description of the database tables, used by Drizzle ORM
 // to build type-safe queries. Keep it in sync with the SQL in /migrations.
-import { boolean, integer, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, customType, integer, pgTable, smallint, text, timestamp, uuid } from "drizzle-orm/pg-core";
+
+// Binary data (e.g. a small PNG) stored in the database.
+const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
 
 export const roles = pgTable("roles", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -111,6 +114,21 @@ export const jobEvents = pgTable("job_events", {
   type: text("type", { enum: ["created", "status"] }).notNull(),
   status: text("status", { enum: JOB_STATUSES }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+// Vehicle intake protocol – the state of the car when the client leaves it.
+export const jobIntakes = pgTable("job_intakes", {
+  jobId: uuid("job_id")
+    .primaryKey()
+    .references(() => jobs.id, { onDelete: "cascade" }),
+  mileage: integer("mileage"),
+  fuel: smallint("fuel"), // 0 empty … 4 full, in quarters
+  damage: text("damage"),
+  items: text("items"),
+  signature: bytea("signature"),
+  signedAt: timestamp("signed_at", { withTimezone: true }),
+  updatedBy: uuid("updated_by").references(() => users.id, { onDelete: "set null" }),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export type User = typeof users.$inferSelect;
