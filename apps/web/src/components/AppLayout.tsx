@@ -5,10 +5,11 @@
 //   icons with names on wide ones (lg),
 // - phone: a bar with icons fixed to the bottom of the screen, within reach
 //   of the thumb – like in phone apps. All tabs fit, nothing to scroll.
-import type { ReactNode } from "react";
+import { useLayoutEffect, useRef, type MouseEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { NavLink, Outlet } from "react-router";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { useAuth, useCan } from "../auth";
+import { animateChange } from "../viewTransition";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 
 type Tab = { to: string; label: string; icon: ReactNode; end?: boolean };
@@ -32,6 +33,45 @@ export function AppLayout() {
       : []),
   ];
 
+  // Tab change with a slide: to the left when the new tab is further right
+  // in the menu, to the right when it is further left.
+  const location = useLocation();
+  const navigate = useNavigate();
+  const pageShown = useRef<(() => void) | null>(null);
+  // The tab clicked last. Fast clicks start new animations that cut off older
+  // ones; whichever change runs, it opens this tab, so the last click wins.
+  const target = useRef(location.pathname);
+  const tabIndex = (path: string) => tabs.findIndex((tab) => (tab.end ? path === tab.to : path === tab.to || path.startsWith(tab.to + "/")));
+
+  // The new page is on screen → let the animation take its "after" picture.
+  useLayoutEffect(() => {
+    target.current = location.pathname;
+    pageShown.current?.();
+    pageShown.current = null;
+  }, [location.pathname]);
+
+  function openTab(e: MouseEvent, index: number) {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // new tab etc.: leave it to the browser
+    // Compare with the last click, not with `location` – during fast clicks it is not updated yet.
+    if (target.current === tabs[index].to) {
+      e.preventDefault();
+      return;
+    }
+    const current = tabIndex(target.current);
+    e.preventDefault();
+    target.current = tabs[index].to;
+    animateChange(
+      "tab",
+      () =>
+        new Promise<void>((resolve) => {
+          pageShown.current = resolve;
+          navigate(target.current);
+          setTimeout(resolve, 500); // never wait forever
+        }),
+      index >= current ? "forward" : "back",
+    );
+  }
+
   return (
     <div className="min-h-dvh">
       <header className="border-b border-border">
@@ -40,11 +80,12 @@ export function AppLayout() {
 
           {/* Computer: tabs in the top bar. */}
           <nav className="hidden gap-1 md:flex">
-            {tabs.map((tab) => (
+            {tabs.map((tab, i) => (
               <NavLink
                 key={tab.to}
                 to={tab.to}
                 end={tab.end}
+                onClick={(e) => openTab(e, i)}
                 title={tab.label}
                 aria-label={tab.label}
                 className={({ isActive }) =>
@@ -76,11 +117,12 @@ export function AppLayout() {
       {/* Phone: bar at the bottom. pb-[env(…)] keeps it above the iPhone home line. */}
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-bg/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden">
         <div className="mx-auto flex max-w-lg">
-          {tabs.map((tab) => (
+          {tabs.map((tab, i) => (
             <NavLink
               key={tab.to}
               to={tab.to}
               end={tab.end}
+              onClick={(e) => openTab(e, i)}
               className={({ isActive }) =>
                 `relative flex min-w-0 flex-1 flex-col items-center gap-1 pt-2.5 pb-2 text-[11px] font-medium transition-colors ${
                   isActive ? "text-accent" : "text-muted active:text-slate-100"

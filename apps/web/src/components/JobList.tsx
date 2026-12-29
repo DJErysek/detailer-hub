@@ -1,4 +1,5 @@
 // Status badge and a list of jobs – used on the jobs page and on a client's page.
+import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import type { JobStatus, JobSummary } from "../api";
@@ -26,9 +27,10 @@ export function JobList({ jobs, showClient = true }: { jobs: JobSummary[]; showC
   const { t } = useTranslation();
   const format = useFormat();
   return (
-    <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
+    // vt-list / vt-item + --vt-name: used by the search animation (index.css, "View transitions").
+    <ul className="vt-list divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
       {jobs.map((job) => (
-        <li key={job.id}>
+        <li key={job.id} className="vt-item" style={{ "--vt-name": `job-${job.id}` } as CSSProperties}>
           <Link to={`/jobs/${job.id}`} className="block px-4 py-3 hover:bg-bg/40">
             <div className="flex items-center gap-2">
               <span className="text-sm text-muted">#{job.number}</span>

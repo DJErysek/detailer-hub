@@ -1,11 +1,13 @@
 // All jobs, filtered by status, with search.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { api, JOB_STATUSES, type JobSummary } from "../api";
 import { useCan } from "../auth";
 import { JobList } from "../components/JobList";
 import { useLiveEvents } from "../live";
+import { animateChange } from "../viewTransition";
 
 const FILTERS = ["open", ...JOB_STATUSES, "all"] as const;
 type Filter = (typeof FILTERS)[number];
@@ -17,6 +19,7 @@ export function JobsPage() {
   const [filter, setFilter] = useState<Filter>(() => (sessionStorage.getItem("jobsFilter") as Filter) ?? "open");
   const [query, setQuery] = useState("");
   const [jobs, setJobs] = useState<JobSummary[] | null>(null);
+  const loaded = useRef(false); // the list has been shown once
   // Bumped when a job changes on another device → the list reloads.
   const [version, setVersion] = useState(0);
   useLiveEvents((e) => {
@@ -28,7 +31,18 @@ export function JobsPage() {
     const params = new URLSearchParams();
     if (filter !== "all") params.set("status", filter);
     if (query) params.set("q", query);
-    const timer = setTimeout(() => api<JobSummary[]>(`/jobs?${params}`).then(setJobs), 250);
+    const timer = setTimeout(async () => {
+      const found = await api<JobSummary[]>(`/jobs?${params}`);
+      // First load: just show it. Later changes (search, filter, live update):
+      // animate – jobs that drop out fade away, the found ones appear.
+      // flushSync renders right away, so the browser can take its "after" picture.
+      if (!loaded.current) {
+        loaded.current = true;
+        setJobs(found);
+      } else {
+        animateChange("list", () => flushSync(() => setJobs(found)));
+      }
+    }, 250);
     return () => clearTimeout(timer);
   }, [filter, query, version]);
 
