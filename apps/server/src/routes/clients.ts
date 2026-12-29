@@ -1,11 +1,11 @@
 // /api/clients and /api/vehicles – the studio's clients and their cars.
 // Viewing needs "clients.view", adding/editing/deleting needs "clients.manage".
-import { asc, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
+import { asc, desc, eq, ilike, inArray, or, sql, type SQL } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { requirePermission } from "../auth.js";
 import { db } from "../db/index.js";
-import { clients, vehicles, type Vehicle } from "../db/schema.js";
+import { clients, jobs, vehicles, type Vehicle } from "../db/schema.js";
 
 const canView = requirePermission("clients.view");
 const canManage = requirePermission("clients.manage");
@@ -49,6 +49,12 @@ async function vehiclesOf(clientIds: string[]) {
   const map = new Map<string, Vehicle[]>();
   for (const v of rows) map.set(v.clientId, [...(map.get(v.clientId) ?? []), v]);
   return map;
+}
+
+// Is there any job for the vehicles matching `where`?
+async function hasJobs(where: SQL) {
+  const [row] = await db.select({ id: jobs.id }).from(jobs).innerJoin(vehicles, eq(jobs.vehicleId, vehicles.id)).where(where).limit(1);
+  return Boolean(row);
 }
 
 export async function clientRoutes(app: FastifyInstance) {
@@ -98,8 +104,10 @@ export async function clientRoutes(app: FastifyInstance) {
   });
 
   // Also deletes the client's vehicles (ON DELETE CASCADE in the database).
+  // Not allowed while any of their cars has jobs – the history must stay.
   app.delete("/api/clients/:id", { preHandler: canManage }, async (request, reply) => {
     const { id } = idParams.parse(request.params);
+    if (await hasJobs(eq(vehicles.clientId, id))) return reply.code(409).send({ error: "has_jobs" });
     const [deleted] = await db.delete(clients).where(eq(clients.id, id)).returning({ id: clients.id });
     if (!deleted) return reply.code(404).send({ error: "not_found" });
     return reply.code(204).send();
@@ -127,6 +135,7 @@ export async function clientRoutes(app: FastifyInstance) {
 
   app.delete("/api/vehicles/:id", { preHandler: canManage }, async (request, reply) => {
     const { id } = idParams.parse(request.params);
+    if (await hasJobs(eq(vehicles.id, id))) return reply.code(409).send({ error: "has_jobs" });
     const [deleted] = await db.delete(vehicles).where(eq(vehicles.id, id)).returning({ id: vehicles.id });
     if (!deleted) return reply.code(404).send({ error: "not_found" });
     return reply.code(204).send();

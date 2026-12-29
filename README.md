@@ -17,7 +17,8 @@ Open-source PWA for car detailing studios: clients, vehicles, jobs and before/af
 - [x] Polish & English UI
 - [x] Installable PWA
 - [x] Clients & vehicles: search by name, phone, email or plate; one-tap call / SMS / email
-- [ ] Jobs with service catalog and statuses
+- [x] Price list of services (old jobs keep the price they were made with)
+- [x] Jobs: services with an automatic total, assigned employee, date, statuses (new → in progress → ready → picked up)
 - [ ] Before/after photos with comparison slider
 - [ ] Vehicle intake protocol (PDF) with damage map and client signature
 - [ ] Offline mode with background sync

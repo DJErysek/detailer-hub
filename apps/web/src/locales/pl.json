@@ -1,5 +1,7 @@
 {
-  "app": { "tagline": "Zlecenia, klienci i zdjęcia przed/po w jednym miejscu." },
+  "app": {
+    "tagline": "Zlecenia, klienci i zdjęcia przed/po w jednym miejscu."
+  },
   "common": {
     "username": "Login",
     "usernameHint": "3–32 znaki: litery, cyfry, . _ -",
@@ -33,10 +35,17 @@
     "intro": "Cześć, {{name}}! Logujesz się hasłem startowym. Wymyśl własne hasło – startowe przestanie działać.",
     "submit": "Zapisz hasło"
   },
-  "nav": { "home": "Pulpit", "clients": "Klienci", "team": "Zespół", "roles": "Role" },
+  "nav": {
+    "home": "Pulpit",
+    "clients": "Klienci",
+    "team": "Zespół",
+    "roles": "Role",
+    "jobs": "Zlecenia",
+    "services": "Cennik"
+  },
   "home": {
     "hello": "Cześć, {{name}}!",
-    "soon": "Zlecenia i zdjęcia pojawią się w kolejnym kroku.",
+    "soon": "Zdjęcia przed/po pojawią się w kolejnym kroku.",
     "yourRole": "Twoja rola",
     "youCan": "Możesz:",
     "noPermissions": "Twoja rola nie ma jeszcze żadnych uprawnień. Poproś właściciela o ich nadanie."
@@ -100,7 +109,8 @@
     "call": "Zadzwoń",
     "sms": "SMS",
     "sendEmail": "Wyślij e-mail",
-    "confirmDelete": "Usunąć klienta {{name}} razem z jego autami? Tego nie da się cofnąć."
+    "confirmDelete": "Usunąć klienta {{name}} razem z jego autami? Tego nie da się cofnąć.",
+    "hasJobs": "Nie można usunąć – są już zlecenia na to auto. Historia zleceń musi zostać."
   },
   "vehicles": {
     "title": "Auta",
@@ -114,6 +124,58 @@
     "notes": "Notatki, np. rysa na drzwiach",
     "confirmDelete": "Usunąć auto {{name}}?"
   },
+  "services": {
+    "title": "Cennik",
+    "intro": "Usługi wybierane przy tworzeniu zlecenia. Zmiana ceny nie zmienia starych zleceń.",
+    "add": "Dodaj usługę",
+    "name": "Nazwa usługi",
+    "price": "Cena (zł)",
+    "badPrice": "Podaj cenę, np. 150 albo 149,99.",
+    "nameTaken": "Usługa o tej nazwie już jest w cenniku.",
+    "empty": "Cennik jest pusty. Dodaj pierwszą usługę.",
+    "confirmDelete": "Usunąć usługę {{name}} z cennika? Stare zlecenia jej nie stracą."
+  },
+  "jobs": {
+    "title": "Zlecenia",
+    "job": "Zlecenie",
+    "new": "Nowe zlecenie",
+    "create": "Utwórz zlecenie",
+    "back": "Wszystkie zlecenia",
+    "search": "Szukaj po numerze, kliencie, aucie lub rejestracji…",
+    "empty": "Brak zleceń.",
+    "notFound": "Nie ma takiego zlecenia.",
+    "noneForClient": "Ten klient nie ma jeszcze zleceń.",
+    "unassigned": "Nieprzypisane",
+    "assignee": "Kto robi",
+    "scheduledAt": "Termin",
+    "notes": "Notatki",
+    "total": "Razem",
+    "pickServices": "Kliknij usługę z cennika, aby ją dodać:",
+    "noServices": "Cennik jest pusty – możesz dodać własną pozycję.",
+    "customItem": "Własna pozycja",
+    "noItems": "Dodaj co najmniej jedną usługę.",
+    "pickClient": "Wybierz auto klienta",
+    "newClient": "Nowy klient",
+    "changeVehicle": "Zmień auto",
+    "statusLabel": "Status:",
+    "confirmDelete": "Usunąć zlecenie #{{number}}? Tego nie da się cofnąć.",
+    "status": {
+      "new": "Nowe",
+      "in_progress": "W trakcie",
+      "done": "Gotowe do odbioru",
+      "picked_up": "Odebrane",
+      "cancelled": "Anulowane"
+    },
+    "filter": {
+      "open": "Otwarte",
+      "all": "Wszystkie"
+    },
+    "moveTo": {
+      "in_progress": "Rozpocznij pracę",
+      "done": "Oznacz jako gotowe",
+      "picked_up": "Klient odebrał auto"
+    }
+  },
   "permissions": {
     "clients.view": "Przeglądanie klientów i aut",
     "clients.manage": "Dodawanie i edycja klientów i aut",
@@ -125,5 +187,7 @@
     "services.manage": "Zarządzanie cennikiem usług",
     "reports.view": "Statystyki i przychody"
   },
-  "errors": { "generic": "Coś poszło nie tak. Spróbuj ponownie." }
+  "errors": {
+    "generic": "Coś poszło nie tak. Spróbuj ponownie."
+  }
 }

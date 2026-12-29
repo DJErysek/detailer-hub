@@ -41,6 +41,31 @@ export type Client = {
   vehicles: Vehicle[];
 };
 
+// Prices are whole grosze / cents (149.99 zł = 14999), like in the database.
+export type Service = { id: string; name: string; price: number };
+
+export const JOB_STATUSES = ["new", "in_progress", "done", "picked_up", "cancelled"] as const;
+export type JobStatus = (typeof JOB_STATUSES)[number];
+
+export type Person = { id: string; firstName: string; lastName: string };
+
+export type JobItem = { id?: string; serviceId: string | null; name: string; price: number };
+
+export type JobSummary = {
+  id: string;
+  number: number;
+  status: JobStatus;
+  scheduledAt: string | null;
+  notes: string | null;
+  createdAt: string;
+  total: number;
+  vehicle: { id: string; make: string; model: string; plate: string | null; color: string | null };
+  client: { id: string; name: string; phone: string | null };
+  assignee: Person | null;
+};
+
+export type Job = JobSummary & { items: JobItem[] };
+
 export type Role = {
   id: string;
   name: string;

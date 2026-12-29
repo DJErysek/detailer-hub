@@ -1,5 +1,7 @@
 {
-  "app": { "tagline": "Jobs, clients and before/after photos in one place." },
+  "app": {
+    "tagline": "Jobs, clients and before/after photos in one place."
+  },
   "common": {
     "username": "Login",
     "usernameHint": "3–32 characters: letters, digits, . _ -",
@@ -33,10 +35,17 @@
     "intro": "Hi, {{name}}! You are using the starter password. Choose your own – the starter one will stop working.",
     "submit": "Save password"
   },
-  "nav": { "home": "Dashboard", "clients": "Clients", "team": "Team", "roles": "Roles" },
+  "nav": {
+    "home": "Dashboard",
+    "clients": "Clients",
+    "team": "Team",
+    "roles": "Roles",
+    "jobs": "Jobs",
+    "services": "Price list"
+  },
   "home": {
     "hello": "Hi, {{name}}!",
-    "soon": "Jobs and photos are coming next.",
+    "soon": "Before/after photos are coming next.",
     "yourRole": "Your role",
     "youCan": "You can:",
     "noPermissions": "Your role has no permissions yet. Ask the owner to grant some."
@@ -96,7 +105,8 @@
     "call": "Call",
     "sms": "Text",
     "sendEmail": "Send email",
-    "confirmDelete": "Delete {{name}} together with their vehicles? This cannot be undone."
+    "confirmDelete": "Delete {{name}} together with their vehicles? This cannot be undone.",
+    "hasJobs": "Cannot delete – this car already has jobs. Job history must stay."
   },
   "vehicles": {
     "title": "Vehicles",
@@ -110,6 +120,58 @@
     "notes": "Notes, e.g. scratch on the door",
     "confirmDelete": "Delete the vehicle {{name}}?"
   },
+  "services": {
+    "title": "Price list",
+    "intro": "Services to choose from when creating a job. Changing a price does not change old jobs.",
+    "add": "Add service",
+    "name": "Service name",
+    "price": "Price",
+    "badPrice": "Enter a price, e.g. 150 or 149.99.",
+    "nameTaken": "A service with this name is already on the list.",
+    "empty": "The price list is empty. Add the first service.",
+    "confirmDelete": "Remove {{name}} from the price list? Old jobs keep it."
+  },
+  "jobs": {
+    "title": "Jobs",
+    "job": "Job",
+    "new": "New job",
+    "create": "Create job",
+    "back": "All jobs",
+    "search": "Search by number, client, car or plate…",
+    "empty": "No jobs.",
+    "notFound": "Job not found.",
+    "noneForClient": "This client has no jobs yet.",
+    "unassigned": "Unassigned",
+    "assignee": "Assigned to",
+    "scheduledAt": "Scheduled for",
+    "notes": "Notes",
+    "total": "Total",
+    "pickServices": "Tap a service from the price list to add it:",
+    "noServices": "The price list is empty – you can add a custom item.",
+    "customItem": "Custom item",
+    "noItems": "Add at least one service.",
+    "pickClient": "Choose the client's car",
+    "newClient": "New client",
+    "changeVehicle": "Change car",
+    "statusLabel": "Status:",
+    "confirmDelete": "Delete job #{{number}}? This cannot be undone.",
+    "status": {
+      "new": "New",
+      "in_progress": "In progress",
+      "done": "Ready for pickup",
+      "picked_up": "Picked up",
+      "cancelled": "Cancelled"
+    },
+    "filter": {
+      "open": "Open",
+      "all": "All"
+    },
+    "moveTo": {
+      "in_progress": "Start work",
+      "done": "Mark as ready",
+      "picked_up": "Client picked up the car"
+    }
+  },
   "permissions": {
     "clients.view": "View clients and vehicles",
     "clients.manage": "Add and edit clients and vehicles",
@@ -121,5 +183,7 @@
     "services.manage": "Manage the service catalog",
     "reports.view": "Statistics and revenue"
   },
-  "errors": { "generic": "Something went wrong. Please try again." }
+  "errors": {
+    "generic": "Something went wrong. Please try again."
+  }
 }

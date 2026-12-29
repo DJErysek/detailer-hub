@@ -2,9 +2,10 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router";
-import { api, type Client, type Vehicle } from "../api";
+import { api, ApiError, type Client, type JobSummary, type Vehicle } from "../api";
 import { useCan } from "../auth";
 import { ClientForm } from "../components/ClientForm";
+import { JobList } from "../components/JobList";
 import { VehicleForm, vehicleLabel } from "../components/VehicleForm";
 
 export function ClientPage() {
@@ -19,25 +20,41 @@ export function ClientPage() {
   const [editingVehicle, setEditingVehicle] = useState<string | null>(null);
   const canManage = can("clients.manage");
 
+  const [jobs, setJobs] = useState<JobSummary[] | null>(null);
+  const canViewJobs = can("jobs.view");
+
   useEffect(() => {
     api<Client>(`/clients/${id}`)
       .then(setClient)
       .catch(() => setNotFound(true));
-  }, [id]);
+    if (canViewJobs) api<JobSummary[]>(`/jobs?clientId=${id}`).then(setJobs);
+  }, [id, canViewJobs]);
 
   if (notFound) return <p className="text-muted">{t("clients.notFound")}</p>;
   if (!client) return <p className="text-muted">{t("common.loading")}</p>;
 
+  // A client or car with jobs cannot be deleted – the server says "has_jobs".
+  const explain = (err: unknown) =>
+    window.alert(err instanceof ApiError && err.code === "has_jobs" ? t("clients.hasJobs") : t("errors.generic"));
+
   async function deleteClient() {
     if (!window.confirm(t("clients.confirmDelete", { name: client!.name }))) return;
-    await api(`/clients/${client!.id}`, { method: "DELETE" });
-    navigate("/clients");
+    try {
+      await api(`/clients/${client!.id}`, { method: "DELETE" });
+      navigate("/clients");
+    } catch (err) {
+      explain(err);
+    }
   }
 
   async function deleteVehicle(v: Vehicle) {
     if (!window.confirm(t("vehicles.confirmDelete", { name: vehicleLabel(v) }))) return;
-    await api(`/vehicles/${v.id}`, { method: "DELETE" });
-    setClient({ ...client!, vehicles: client!.vehicles.filter((x) => x.id !== v.id) });
+    try {
+      await api(`/vehicles/${v.id}`, { method: "DELETE" });
+      setClient({ ...client!, vehicles: client!.vehicles.filter((x) => x.id !== v.id) });
+    } catch (err) {
+      explain(err);
+    }
   }
 
   // Phone numbers for links: keep only digits and a leading +.
@@ -154,8 +171,17 @@ export function ClientPage() {
                   {v.plate && <p className="mt-1 inline-block rounded border border-border px-2 py-0.5 font-mono text-sm tracking-wider">{v.plate}</p>}
                   <p className="mt-2 text-sm text-muted">{[v.color, v.year].filter(Boolean).join(" · ")}</p>
                   {v.notes && <p className="mt-2 text-sm">{v.notes}</p>}
+                  {(canManage || can("jobs.create")) && (
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {can("jobs.create") && (
+                        <Link className="btn" to={`/jobs/new?client=${client.id}&vehicle=${v.id}`}>
+                          + {t("jobs.new")}
+                        </Link>
+                      )}
+                    </div>
+                  )}
                   {canManage && (
-                    <div className="mt-3 flex gap-2">
+                    <div className="mt-2 flex gap-2">
                       <button className="btn-ghost" onClick={() => setEditingVehicle(v.id)}>
                         {t("common.edit")}
                       </button>
@@ -170,6 +196,13 @@ export function ClientPage() {
           ))}
         </ul>
       </section>
+
+      {can("jobs.view") && jobs && (
+        <section className="space-y-3">
+          <h2 className="text-lg font-semibold">{t("jobs.title")}</h2>
+          {jobs.length === 0 ? <p className="text-sm text-muted">{t("jobs.noneForClient")}</p> : <JobList jobs={jobs} showClient={false} />}
+        </section>
+      )}
     </div>
   );
 }

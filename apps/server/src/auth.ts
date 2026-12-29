@@ -155,12 +155,13 @@ export async function requireOwner(request: FastifyRequest, reply: FastifyReply)
 
 // Route guard factory for features, e.g.
 //   app.get("/api/jobs", { preHandler: requirePermission("jobs.view") }, ...)
-export function requirePermission(permission: Permission) {
+// With several permissions, having any one of them is enough.
+export function requirePermission(...allowed: [Permission, ...Permission[]]) {
   return async (request: FastifyRequest, reply: FastifyReply) => {
     await requireUser(request, reply);
     if (reply.sent) return;
-    if (!request.permissions!.includes(permission)) {
-      return reply.code(403).send({ error: "forbidden", permission });
+    if (!allowed.some((p) => request.permissions!.includes(p))) {
+      return reply.code(403).send({ error: "forbidden", permission: allowed.join("|") });
     }
   };
 }

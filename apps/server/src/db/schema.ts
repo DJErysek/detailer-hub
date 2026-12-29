@@ -46,7 +46,46 @@ export const vehicles = pgTable("vehicles", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+// Prices in the smallest currency unit (grosze / cents).
+export const services = pgTable("services", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: text("name").notNull().unique(),
+  price: integer("price").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const JOB_STATUSES = ["new", "in_progress", "done", "picked_up", "cancelled"] as const;
+export type JobStatus = (typeof JOB_STATUSES)[number];
+
+export const jobs = pgTable("jobs", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  number: integer("number").notNull().generatedAlwaysAsIdentity(),
+  vehicleId: uuid("vehicle_id")
+    .notNull()
+    .references(() => vehicles.id, { onDelete: "restrict" }),
+  status: text("status", { enum: JOB_STATUSES }).notNull().default("new"),
+  assignedTo: uuid("assigned_to").references(() => users.id, { onDelete: "set null" }),
+  createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+  scheduledAt: timestamp("scheduled_at", { withTimezone: true }),
+  notes: text("notes"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const jobItems = pgTable("job_items", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  jobId: uuid("job_id")
+    .notNull()
+    .references(() => jobs.id, { onDelete: "cascade" }),
+  serviceId: uuid("service_id").references(() => services.id, { onDelete: "set null" }),
+  name: text("name").notNull(),
+  price: integer("price").notNull(),
+  position: integer("position").notNull().default(0),
+});
+
 export type User = typeof users.$inferSelect;
+export type Service = typeof services.$inferSelect;
+export type Job = typeof jobs.$inferSelect;
 export type Client = typeof clients.$inferSelect;
 export type Vehicle = typeof vehicles.$inferSelect;
 export type Role = typeof roles.$inferSelect;
