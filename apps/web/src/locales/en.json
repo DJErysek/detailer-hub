@@ -193,7 +193,9 @@
     "confirmDelete": "Delete this photo? This cannot be undone.",
     "close": "Close",
     "previous": "Previous",
-    "next": "Next"
+    "next": "Next",
+    "takePhoto": "Take photo",
+    "fromGallery": "From gallery"
   },
   "permissions": {
     "clients.view": "View clients and vehicles",

@@ -199,7 +199,9 @@
     "confirmDelete": "Usunąć to zdjęcie? Tego nie da się cofnąć.",
     "close": "Zamknij",
     "previous": "Poprzednie",
-    "next": "Następne"
+    "next": "Następne",
+    "takePhoto": "Zrób zdjęcie",
+    "fromGallery": "Z galerii"
   },
   "permissions": {
     "clients.view": "Przeglądanie klientów i aut",

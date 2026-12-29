@@ -1,6 +1,6 @@
 // Photos of a job: "before" and "after" galleries, a full-screen viewer
 // and the before/after comparison slider.
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ChangeEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { api, ApiError } from "../api";
 import { useDialog } from "./Dialog";
@@ -35,6 +35,11 @@ export function JobPhotos({ jobId, canUpload }: { jobId: string; canUpload: bool
   // The pair shown in the slider: chosen by the user, or the first of each kind.
   const beforeId = byKind("before").find((p) => p.id === compare.before)?.id ?? byKind("before")[0]?.id;
   const afterId = byKind("after").find((p) => p.id === compare.after)?.id ?? byKind("after")[0]?.id;
+
+  function pick(kind: PhotoKind, e: ChangeEvent<HTMLInputElement>) {
+    upload(kind, e.target.files);
+    e.target.value = ""; // allow picking the same file again
+  }
 
   async function upload(kind: PhotoKind, files: FileList | null) {
     if (!files?.length) return;
@@ -81,25 +86,30 @@ export function JobPhotos({ jobId, canUpload }: { jobId: string; canUpload: bool
 
       {KINDS.map((kind) => (
         <div key={kind} className="space-y-2">
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2">
             <h3 className="mr-auto font-medium">
               {t(`photos.${kind}`)} <span className="text-sm text-muted">({byKind(kind).length})</span>
             </h3>
             {canUpload && (
-              // A label around a hidden input: tapping it opens the camera / gallery.
-              <label className={`btn-ghost cursor-pointer text-sm ${progress ? "pointer-events-none opacity-50" : ""}`}>
-                + {t("photos.add")}
-                <input
-                  type="file"
-                  accept="image/*"
-                  multiple
-                  className="hidden"
-                  onChange={(e) => {
-                    upload(kind, e.target.files);
-                    e.target.value = ""; // allow picking the same file again
-                  }}
-                />
-              </label>
+              // Labels around hidden file inputs: tapping one opens the camera or the gallery.
+              // Phone: a full-width row of two equal buttons under the title.
+              <div className={`flex w-full gap-2 sm:w-auto ${progress ? "pointer-events-none opacity-50" : ""}`}>
+                {/* Camera: `capture` opens the phone's camera straight away (the back
+                    one – "environment"). Shown only on touch screens; a computer
+                    has no camera worth using for this. */}
+                <label className="btn-ghost hidden flex-1 cursor-pointer gap-1.5 py-2.5 text-sm pointer-coarse:inline-flex sm:flex-none sm:py-2">
+                  <CameraIcon />
+                  {t("photos.takePhoto")}
+                  <input type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => pick(kind, e)} />
+                </label>
+                {/* Gallery / files: several photos at once. */}
+                <label className="btn-ghost flex-1 cursor-pointer gap-1.5 text-sm pointer-coarse:py-2.5 sm:flex-none sm:pointer-coarse:py-2">
+                  <GalleryIcon />
+                  <span className="pointer-coarse:hidden">{t("photos.add")}</span>
+                  <span className="hidden pointer-coarse:inline">{t("photos.fromGallery")}</span>
+                  <input type="file" accept="image/*" multiple className="hidden" onChange={(e) => pick(kind, e)} />
+                </label>
+              </div>
             )}
           </div>
           {byKind(kind).length === 0 ? (
@@ -179,5 +189,29 @@ export function JobPhotos({ jobId, canUpload }: { jobId: string; canUpload: bool
         </div>
       )}
     </section>
+  );
+}
+
+function CameraIcon() {
+  return (
+    <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="size-4">
+      <path
+        fillRule="evenodd"
+        d="M1 8a2 2 0 0 1 2-2h.93a2 2 0 0 0 1.66-.89l.82-1.22A2 2 0 0 1 8.07 3h3.86a2 2 0 0 1 1.66.89l.82 1.22A2 2 0 0 0 16.07 6H17a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8Zm13.5 3a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0ZM10 14a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"
+        clipRule="evenodd"
+      />
+    </svg>
+  );
+}
+
+function GalleryIcon() {
+  return (
+    <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="size-4">
+      <path
+        fillRule="evenodd"
+        d="M1 5.25A2.25 2.25 0 0 1 3.25 3h13.5A2.25 2.25 0 0 1 19 5.25v9.5A2.25 2.25 0 0 1 16.75 17H3.25A2.25 2.25 0 0 1 1 14.75v-9.5Zm1.5 5.81v3.69c0 .41.34.75.75.75h13.5c.41 0 .75-.34.75-.75v-2.69l-2.22-2.22a.75.75 0 0 0-1.06 0l-1.91 1.9.47.47a.75.75 0 1 1-1.06 1.06L6.53 8.84a.75.75 0 0 0-1.06 0L2.5 11.06Zm10-3.56a1 1 0 1 0 2 0 1 1 0 0 0-2 0Z"
+        clipRule="evenodd"
+      />
+    </svg>
   );
 }
