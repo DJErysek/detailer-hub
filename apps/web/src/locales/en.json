@@ -208,5 +208,9 @@
   },
   "errors": {
     "generic": "Something went wrong. Please try again."
+  },
+  "dialog": {
+    "back": "Go back",
+    "ok": "OK"
   }
 }

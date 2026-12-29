@@ -2,6 +2,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { api, ApiError, type Service } from "../api";
+import { useDialog } from "../components/Dialog";
 import { moneyInput, parseMoney, useFormat } from "../format";
 
 function ServiceForm({
@@ -69,6 +70,7 @@ function ServiceForm({
 
 export function ServicesPage() {
   const { t } = useTranslation();
+  const dialog = useDialog();
   const format = useFormat();
   const [services, setServices] = useState<Service[] | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
@@ -79,7 +81,7 @@ export function ServicesPage() {
   }, []);
 
   async function remove(s: Service) {
-    if (!window.confirm(t("services.confirmDelete", { name: s.name }))) return;
+    if (!(await dialog.confirm({ message: t("services.confirmDelete", { name: s.name }), confirmLabel: t("common.delete") }))) return;
     await api(`/services/${s.id}`, { method: "DELETE" });
     load();
   }

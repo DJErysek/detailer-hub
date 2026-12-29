@@ -4,12 +4,14 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { api, ApiError, type Role } from "../api";
+import { useDialog } from "../components/Dialog";
 
 type Draft = { id: string | null; name: string; permissions: string[] };
 const NEW_ROLE: Draft = { id: null, name: "", permissions: [] };
 
 export function RolesPage() {
   const { t } = useTranslation();
+  const dialog = useDialog();
   const [roles, setRoles] = useState<Role[]>([]);
   const [allPermissions, setAllPermissions] = useState<string[]>([]);
   const [draft, setDraft] = useState<Draft>(NEW_ROLE);
@@ -59,7 +61,7 @@ export function RolesPage() {
   }
 
   async function remove(role: Role) {
-    if (!window.confirm(t("roles.confirmDelete", { name: role.name }))) return;
+    if (!(await dialog.confirm({ message: t("roles.confirmDelete", { name: role.name }), confirmLabel: t("common.delete") }))) return;
     try {
       await api(`/roles/${role.id}`, { method: "DELETE" });
       const rest = roles.filter((r) => r.id !== role.id);

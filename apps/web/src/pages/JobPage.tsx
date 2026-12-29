@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router";
 import { api, JOB_STATUSES, type Job, type JobStatus } from "../api";
 import { BackLink } from "../components/BackLink";
+import { useDialog } from "../components/Dialog";
 import { useCan } from "../auth";
 import { JobForm } from "../components/JobForm";
 import { StatusBadge } from "../components/JobList";
@@ -20,6 +21,7 @@ export function JobPage() {
   const can = useCan();
   const format = useFormat();
   const navigate = useNavigate();
+  const dialog = useDialog();
   const [job, setJob] = useState<Job | null>(null);
   const [notFound, setNotFound] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -40,12 +42,12 @@ export function JobPage() {
   // Wrong car, client didn't come… Only open jobs can be cancelled.
   const canCancel = canEdit && (job.status === "new" || job.status === "in_progress" || job.status === "done");
   async function cancel() {
-    if (!window.confirm(t("jobs.confirmCancel", { number: job!.number }))) return;
+    if (!(await dialog.confirm({ message: t("jobs.confirmCancel", { number: job!.number }), confirmLabel: t("jobs.cancel") }))) return;
     await setStatus("cancelled");
   }
 
   async function remove() {
-    if (!window.confirm(t("jobs.confirmDelete", { number: job!.number }))) return;
+    if (!(await dialog.confirm({ message: t("jobs.confirmDelete", { number: job!.number }), confirmLabel: t("common.delete") }))) return;
     await api(`/jobs/${job!.id}`, { method: "DELETE" });
     navigate("/jobs", { replace: true });
   }

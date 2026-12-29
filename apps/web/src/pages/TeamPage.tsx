@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { api, ApiError, STARTER_PASSWORD, USERNAME_PATTERN, type Role, type User } from "../api";
+import { useDialog } from "../components/Dialog";
 import { fullName, useAuth } from "../auth";
 
 // One <select> covers both cases: "owner" or the id of a role.
@@ -15,6 +16,7 @@ const EMPTY_FORM = { firstName: "", lastName: "", username: "", access: "" };
 
 export function TeamPage() {
   const { t } = useTranslation();
+  const dialog = useDialog();
   const { user: me } = useAuth();
   const [users, setUsers] = useState<User[]>([]);
   const [roles, setRoles] = useState<Role[]>([]);
@@ -59,13 +61,13 @@ export function TeamPage() {
   }
 
   async function resetPassword(u: User) {
-    if (!window.confirm(t("team.confirmReset", { name: fullName(u) }))) return;
+    if (!(await dialog.confirm({ message: t("team.confirmReset", { name: fullName(u) }), confirmLabel: t("team.resetPassword"), danger: false }))) return;
     replaceUser(await api<User>(`/users/${u.id}/reset-password`, { method: "POST" }));
     setNotice(t("team.wasReset", { username: u.username, password: STARTER_PASSWORD }));
   }
 
   async function deleteUser(u: User) {
-    if (!window.confirm(t("team.confirmDelete", { name: fullName(u) }))) return;
+    if (!(await dialog.confirm({ message: t("team.confirmDelete", { name: fullName(u) }), confirmLabel: t("common.delete") }))) return;
     await api(`/users/${u.id}`, { method: "DELETE" });
     setUsers((list) => list.filter((x) => x.id !== u.id));
     setNotice(null);

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api, ApiError } from "../api";
+import { useDialog } from "./Dialog";
 import { useFormat } from "../format";
 import { photoUrl, uploadPhoto, type Photo, type PhotoKind } from "../photos";
 import { BeforeAfterSlider } from "./BeforeAfterSlider";
@@ -11,6 +12,7 @@ const KINDS: PhotoKind[] = ["before", "after"];
 
 export function JobPhotos({ jobId, canUpload }: { jobId: string; canUpload: boolean }) {
   const { t } = useTranslation();
+  const dialog = useDialog();
   const format = useFormat();
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
@@ -53,7 +55,7 @@ export function JobPhotos({ jobId, canUpload }: { jobId: string; canUpload: bool
   }
 
   async function remove(photo: Photo) {
-    if (!window.confirm(t("photos.confirmDelete"))) return;
+    if (!(await dialog.confirm({ message: t("photos.confirmDelete"), confirmLabel: t("common.delete") }))) return;
     await api(`/photos/${photo.id}`, { method: "DELETE" });
     setOpen(null);
     load();

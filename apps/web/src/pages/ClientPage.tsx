@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router";
 import { api, ApiError, type Client, type JobSummary, type Vehicle } from "../api";
 import { BackLink } from "../components/BackLink";
+import { useDialog } from "../components/Dialog";
 import { useCan } from "../auth";
 import { ClientForm } from "../components/ClientForm";
 import { JobList } from "../components/JobList";
@@ -14,6 +15,7 @@ export function ClientPage() {
   const { t } = useTranslation();
   const can = useCan();
   const navigate = useNavigate();
+  const dialog = useDialog();
   const [client, setClient] = useState<Client | null>(null);
   const [notFound, setNotFound] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -36,10 +38,10 @@ export function ClientPage() {
 
   // A client or car with jobs cannot be deleted – the server says "has_jobs".
   const explain = (err: unknown) =>
-    window.alert(err instanceof ApiError && err.code === "has_jobs" ? t("clients.hasJobs") : t("errors.generic"));
+    dialog.alert(err instanceof ApiError && err.code === "has_jobs" ? t("clients.hasJobs") : t("errors.generic"));
 
   async function deleteClient() {
-    if (!window.confirm(t("clients.confirmDelete", { name: client!.name }))) return;
+    if (!(await dialog.confirm({ message: t("clients.confirmDelete", { name: client!.name }), confirmLabel: t("common.delete") }))) return;
     try {
       await api(`/clients/${client!.id}`, { method: "DELETE" });
       navigate("/clients");
@@ -49,7 +51,7 @@ export function ClientPage() {
   }
 
   async function deleteVehicle(v: Vehicle) {
-    if (!window.confirm(t("vehicles.confirmDelete", { name: vehicleLabel(v) }))) return;
+    if (!(await dialog.confirm({ message: t("vehicles.confirmDelete", { name: vehicleLabel(v) }), confirmLabel: t("common.delete") }))) return;
     try {
       await api(`/vehicles/${v.id}`, { method: "DELETE" });
       setClient({ ...client!, vehicles: client!.vehicles.filter((x) => x.id !== v.id) });

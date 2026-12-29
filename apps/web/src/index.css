@@ -13,6 +13,14 @@ body {
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
+/* The app's own confirmation window (components/Dialog.tsx) pops in gently. */
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+}
+
 /* Reusable building blocks */
 @utility card {
   @apply rounded-2xl border border-border bg-surface p-6;

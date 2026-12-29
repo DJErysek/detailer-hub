@@ -214,5 +214,9 @@
   },
   "errors": {
     "generic": "Coś poszło nie tak. Spróbuj ponownie."
+  },
+  "dialog": {
+    "back": "Wróć",
+    "ok": "OK"
   }
 }
