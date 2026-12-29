@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router";
 import { api, ApiError, type Client, type JobSummary, type Vehicle } from "../api";
+import { BackLink } from "../components/BackLink";
 import { useCan } from "../auth";
 import { ClientForm } from "../components/ClientForm";
 import { JobList } from "../components/JobList";
@@ -62,9 +63,9 @@ export function ClientPage() {
 
   return (
     <div className="space-y-6">
-      <Link to="/clients" className="text-sm text-muted hover:text-slate-100">
-        ← {t("clients.back")}
-      </Link>
+      <div>
+        <BackLink to="/clients">{t("clients.back")}</BackLink>
+      </div>
 
       <section className="card space-y-4">
         {editing ? (

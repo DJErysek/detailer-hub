@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { api, type Client, type Job } from "../api";
+import { BackLink } from "../components/BackLink";
 import { JobForm } from "../components/JobForm";
 import { vehicleLabel } from "../components/VehicleForm";
 
@@ -32,9 +33,9 @@ export function NewJobPage() {
 
   return (
     <div className="space-y-5">
-      <Link to="/jobs" className="text-sm text-muted hover:text-slate-100">
-        ← {t("jobs.back")}
-      </Link>
+      <div>
+        <BackLink to="/jobs">{t("jobs.back")}</BackLink>
+      </div>
       <h1 className="text-2xl font-semibold">{t("jobs.new")}</h1>
 
       {/* Step 1: which car? */}

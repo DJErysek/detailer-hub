@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router";
 import { api, JOB_STATUSES, type Job, type JobStatus } from "../api";
+import { BackLink } from "../components/BackLink";
 import { useCan } from "../auth";
 import { JobForm } from "../components/JobForm";
 import { StatusBadge } from "../components/JobList";
@@ -46,9 +47,9 @@ export function JobPage() {
 
   return (
     <div className="space-y-5">
-      <Link to="/jobs" className="text-sm text-muted hover:text-slate-100">
-        ← {t("jobs.back")}
-      </Link>
+      <div>
+        <BackLink to="/jobs">{t("jobs.back")}</BackLink>
+      </div>
 
       <section className="card space-y-4">
         <div className="flex flex-wrap items-center gap-3">
