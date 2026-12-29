@@ -11,6 +11,7 @@ export type PhotoKind = "before" | "after";
 export type Photo = {
   id: string;
   kind: PhotoKind;
+  beforeId: string | null; // "after" photos: the "before" photo they are compared with
   createdAt: string;
   uploadedByFirstName: string | null;
   uploadedByLastName: string | null;
@@ -32,7 +33,10 @@ async function shrink(file: Blob, maxSize: number, quality: number): Promise<Blo
   );
 }
 
-export async function uploadPhoto(jobId: string, kind: PhotoKind, file: File) {
+// A "before" photo starts a new comparison; an "after" photo needs the id of
+// the "before" photo it belongs to.
+export async function uploadPhoto(jobId: string, file: File, to: { kind: "before" } | { kind: "after"; beforeId: string }) {
+  const { kind } = to;
   let photo: Blob, thumb: Blob;
   try {
     photo = await shrink(file, 1920, 0.85);
@@ -42,6 +46,7 @@ export async function uploadPhoto(jobId: string, kind: PhotoKind, file: File) {
   }
   const form = new FormData();
   form.append("kind", kind); // text fields first, then files
+  if (to.kind === "after") form.append("beforeId", to.beforeId);
   form.append("photo", photo, "photo.jpg");
   form.append("thumb", thumb, "thumb.jpg");
   const res = await fetch(`/api/jobs/${jobId}/photos`, { method: "POST", body: form });

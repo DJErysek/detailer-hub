@@ -3,7 +3,10 @@
 //   photos.upload – add and delete photos
 // Photos are private: they are served only through these routes, to logged-in
 // people with the right permission – never as public files.
-import { asc, eq } from "drizzle-orm";
+//
+// Photos come in pairs: a "before" photo starts a comparison, and one "after"
+// photo can be added to it (its beforeId points at the "before" photo).
+import { and, asc, eq, or } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { requirePermission } from "../auth.js";
@@ -24,6 +27,7 @@ function listPhotos(jobId: string) {
     .select({
       id: jobPhotos.id,
       kind: jobPhotos.kind,
+      beforeId: jobPhotos.beforeId,
       createdAt: jobPhotos.createdAt,
       uploadedByFirstName: users.firstName,
       uploadedByLastName: users.lastName,
@@ -40,7 +44,8 @@ export async function photoRoutes(app: FastifyInstance) {
     return listPhotos(id);
   });
 
-  // Form fields: kind ("before" / "after"), photo (the picture), thumb (small version).
+  // Form fields: kind ("before" / "after"), beforeId (only for "after": the photo
+  // it is compared with), photo (the picture), thumb (small version).
   // The phone already shrinks the photo before sending, so uploads are small.
   app.post("/api/jobs/:id/photos", { preHandler: canUpload }, async (request, reply) => {
     const { id } = idParams.parse(request.params);
@@ -55,6 +60,19 @@ export async function photoRoutes(app: FastifyInstance) {
     }
 
     const kind = kindSchema.parse(fields.kind);
+    // An "after" photo must belong to a "before" photo of this same job
+    // that has no "after" photo yet.
+    let beforeId: string | null = null;
+    if (kind === "after") {
+      beforeId = z.uuid().parse(fields.beforeId);
+      const [before] = await db
+        .select({ id: jobPhotos.id })
+        .from(jobPhotos)
+        .where(and(eq(jobPhotos.id, beforeId), eq(jobPhotos.jobId, id), eq(jobPhotos.kind, "before")));
+      if (!before) return reply.code(400).send({ error: "no_before_photo" });
+      const [taken] = await db.select({ id: jobPhotos.id }).from(jobPhotos).where(eq(jobPhotos.beforeId, beforeId));
+      if (taken) return reply.code(409).send({ error: "already_has_after" });
+    }
     const photo = files.photo;
     const thumb = files.thumb ?? photo;
     const photoType = photo && detectImageType(photo);
@@ -69,6 +87,7 @@ export async function photoRoutes(app: FastifyInstance) {
         .values({
           jobId: id,
           kind,
+          beforeId,
           fileName,
           thumbName,
           contentType: photoType.type,
@@ -81,6 +100,11 @@ export async function photoRoutes(app: FastifyInstance) {
     } catch (err) {
       // E.g. the job was deleted meanwhile – do not leave files nobody points to.
       await deleteFiles([fileName, thumbName]);
+      // Two people added an "after" photo to the same pair at once: the unique
+      // index let only one in (23505 = PostgreSQL "unique violation"; Drizzle
+      // wraps the database error, so it may sit in `cause`).
+      const e = err as { code?: string; cause?: { code?: string } };
+      if (e.code === "23505" || e.cause?.code === "23505") return reply.code(409).send({ error: "already_has_after" });
       throw err;
     }
   });
@@ -104,10 +128,15 @@ export async function photoRoutes(app: FastifyInstance) {
 
   app.delete("/api/photos/:id", { preHandler: canUpload }, async (request, reply) => {
     const { id } = idParams.parse(request.params);
-    const [deleted] = await db.delete(jobPhotos).where(eq(jobPhotos.id, id)).returning();
-    if (!deleted) return reply.code(404).send({ error: "not_found" });
-    await deleteFiles([deleted.fileName, deleted.thumbName]);
-    publish({ type: "photos", jobId: deleted.jobId });
+    // Deleting a "before" photo removes its whole comparison, so its "after"
+    // photo goes too – in the same query, so we get both sets of file names.
+    const deleted = await db
+      .delete(jobPhotos)
+      .where(or(eq(jobPhotos.id, id), eq(jobPhotos.beforeId, id)))
+      .returning();
+    if (!deleted.some((p) => p.id === id)) return reply.code(404).send({ error: "not_found" });
+    await deleteFiles(deleted.flatMap((p) => [p.fileName, p.thumbName]));
+    publish({ type: "photos", jobId: deleted[0].jobId });
     return reply.code(204).send();
   });
 }

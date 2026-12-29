@@ -91,6 +91,8 @@ export const jobPhotos = pgTable("job_photos", {
     .notNull()
     .references(() => jobs.id, { onDelete: "cascade" }),
   kind: text("kind", { enum: PHOTO_KINDS }).notNull(),
+  // Set on "after" photos only: the "before" photo they are compared with.
+  beforeId: uuid("before_id"),
   fileName: text("file_name").notNull(),
   thumbName: text("thumb_name").notNull(),
   contentType: text("content_type").notNull(),
