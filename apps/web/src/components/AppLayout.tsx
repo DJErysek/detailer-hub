@@ -115,7 +115,7 @@ export function AppLayout() {
       </main>
 
       {/* Phone: bar at the bottom. pb-[env(…)] keeps it above the iPhone home line. */}
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-bg/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden">
+      <nav className="vt-bottom-nav fixed inset-x-0 bottom-0 z-40 border-t border-border bg-bg/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden">
         <div className="mx-auto flex max-w-lg">
           {tabs.map((tab, i) => (
             <NavLink

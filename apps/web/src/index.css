@@ -32,6 +32,21 @@ body {
   animation: none;
 }
 
+/* The bottom tab bar (phones) gets its own layer during every animation.
+   Otherwise the picture of the page – drawn above the rest of the screen –
+   would cover it until the animation ends. It doesn't move: the new state
+   (with the new tab highlighted) shows at once. */
+html[data-vt] .vt-bottom-nav {
+  view-transition-name: bottom-nav;
+}
+::view-transition-group(bottom-nav),
+::view-transition-new(bottom-nav) {
+  animation: none;
+}
+::view-transition-old(bottom-nav) {
+  display: none;
+}
+
 /* Changing tabs: the page slides left or right. */
 html[data-vt="tab"] main {
   view-transition-name: page;
