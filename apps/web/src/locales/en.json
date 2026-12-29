@@ -1,0 +1,90 @@
+{
+  "app": { "tagline": "Jobs, clients and before/after photos in one place." },
+  "common": {
+    "username": "Login",
+    "usernameHint": "3–32 characters: letters, digits, . _ -",
+    "password": "Password",
+    "passwordHint": "At least 8 characters.",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "save": "Save",
+    "logout": "Log out",
+    "loading": "Loading…"
+  },
+  "login": {
+    "title": "Log in",
+    "submit": "Log in",
+    "invalid": "Wrong login or password."
+  },
+  "profile": {
+    "title": "Complete your profile",
+    "intro": "You are using the starter account. Set your own login and password – the old ones will stop working.",
+    "newPassword": "New password",
+    "repeatPassword": "Repeat password",
+    "passwordsDiffer": "Passwords do not match.",
+    "starterPassword": "The new password must be different from the starter one.",
+    "submit": "Save and continue"
+  },
+  "password": {
+    "title": "Set your own password",
+    "intro": "Hi, {{name}}! You are using the starter password. Choose your own – the starter one will stop working.",
+    "submit": "Save password"
+  },
+  "nav": { "home": "Dashboard", "team": "Team", "roles": "Roles" },
+  "home": {
+    "hello": "Hi, {{name}}!",
+    "soon": "Jobs, clients and photos are coming next.",
+    "yourRole": "Your role",
+    "youCan": "You can:",
+    "noPermissions": "Your role has no permissions yet. Ask the owner to grant some."
+  },
+  "team": {
+    "title": "Team",
+    "add": "Add account",
+    "role": "Role",
+    "manageRoles": "Manage roles and permissions →",
+    "starterInfo": "The new account gets the starter password {{password}}. It must be changed at the first login.",
+    "created": "Account created. Login: {{username}}, starter password: {{password}}.",
+    "waitingForPassword": "waiting for password change",
+    "resetPassword": "Reset password",
+    "confirmReset": "Reset the password of {{name}}? It will go back to the starter password.",
+    "wasReset": "Password reset. Login: {{username}}, starter password: {{password}}.",
+    "delete": "Delete",
+    "confirmDelete": "Really delete the account of {{name}}? This cannot be undone.",
+    "inactive": "Deactivated",
+    "deactivate": "Deactivate",
+    "activate": "Activate",
+    "usernameTaken": "This login is already taken."
+  },
+  "roles": {
+    "title": "Roles",
+    "intro": "Permissions belong to the role – a change applies to everyone who has it.",
+    "owner": "Owner",
+    "ownerInfo": "all permissions",
+    "new": "New role",
+    "name": "Role name",
+    "permissions": "Permissions",
+    "create": "Create role",
+    "delete": "Delete role",
+    "saved": "Saved.",
+    "nameTaken": "A role with this name already exists.",
+    "inUse": "People still have this role. Give them another role first.",
+    "confirmDelete": "Delete the role {{name}}?",
+    "people_one": "{{count}} person",
+    "people_other": "{{count}} people",
+    "affects_one": "Changes apply to {{count}} person with this role.",
+    "affects_other": "Changes apply to {{count}} people with this role."
+  },
+  "permissions": {
+    "clients.view": "View clients and vehicles",
+    "clients.manage": "Add and edit clients and vehicles",
+    "jobs.view": "View jobs",
+    "jobs.create": "Create jobs",
+    "jobs.edit": "Edit jobs and change status",
+    "jobs.delete": "Delete jobs",
+    "photos.upload": "Add before/after photos",
+    "services.manage": "Manage the service catalog",
+    "reports.view": "Statistics and revenue"
+  },
+  "errors": { "generic": "Something went wrong. Please try again." }
+}

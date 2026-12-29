@@ -1,0 +1,94 @@
+{
+  "app": { "tagline": "Zlecenia, klienci i zdjęcia przed/po w jednym miejscu." },
+  "common": {
+    "username": "Login",
+    "usernameHint": "3–32 znaki: litery, cyfry, . _ -",
+    "password": "Hasło",
+    "passwordHint": "Co najmniej 8 znaków.",
+    "firstName": "Imię",
+    "lastName": "Nazwisko",
+    "save": "Zapisz",
+    "logout": "Wyloguj",
+    "loading": "Ładowanie…"
+  },
+  "login": {
+    "title": "Zaloguj się",
+    "submit": "Zaloguj",
+    "invalid": "Nieprawidłowy login lub hasło."
+  },
+  "profile": {
+    "title": "Uzupełnij swoje dane",
+    "intro": "Logujesz się kontem startowym. Ustaw własny login i hasło – stare przestaną działać.",
+    "newPassword": "Nowe hasło",
+    "repeatPassword": "Powtórz hasło",
+    "passwordsDiffer": "Hasła nie są takie same.",
+    "starterPassword": "Nowe hasło musi być inne niż hasło startowe.",
+    "submit": "Zapisz i przejdź dalej"
+  },
+  "password": {
+    "title": "Ustaw własne hasło",
+    "intro": "Cześć, {{name}}! Logujesz się hasłem startowym. Wymyśl własne hasło – startowe przestanie działać.",
+    "submit": "Zapisz hasło"
+  },
+  "nav": { "home": "Pulpit", "team": "Zespół", "roles": "Role" },
+  "home": {
+    "hello": "Cześć, {{name}}!",
+    "soon": "Zlecenia, klienci i zdjęcia pojawią się w kolejnym kroku.",
+    "yourRole": "Twoja rola",
+    "youCan": "Możesz:",
+    "noPermissions": "Twoja rola nie ma jeszcze żadnych uprawnień. Poproś właściciela o ich nadanie."
+  },
+  "team": {
+    "title": "Zespół",
+    "add": "Dodaj konto",
+    "role": "Rola",
+    "manageRoles": "Zarządzaj rolami i uprawnieniami →",
+    "starterInfo": "Nowe konto dostanie hasło startowe {{password}}. Przy pierwszym logowaniu trzeba będzie ustawić własne.",
+    "created": "Konto utworzone. Login: {{username}}, hasło startowe: {{password}}.",
+    "waitingForPassword": "czeka na zmianę hasła",
+    "resetPassword": "Resetuj hasło",
+    "confirmReset": "Zresetować hasło użytkownika {{name}}? Wróci do hasła startowego.",
+    "wasReset": "Hasło zresetowane. Login: {{username}}, hasło startowe: {{password}}.",
+    "delete": "Usuń",
+    "confirmDelete": "Na pewno usunąć konto {{name}}? Tego nie da się cofnąć.",
+    "inactive": "Dezaktywowany",
+    "deactivate": "Dezaktywuj",
+    "activate": "Aktywuj",
+    "usernameTaken": "Ten login jest już zajęty."
+  },
+  "roles": {
+    "title": "Role",
+    "intro": "Uprawnienia należą do roli – zmiana dotyczy wszystkich osób z tą rolą.",
+    "owner": "Właściciel",
+    "ownerInfo": "wszystkie uprawnienia",
+    "new": "Nowa rola",
+    "name": "Nazwa roli",
+    "permissions": "Uprawnienia",
+    "create": "Utwórz rolę",
+    "delete": "Usuń rolę",
+    "saved": "Zapisano.",
+    "nameTaken": "Rola o tej nazwie już istnieje.",
+    "inUse": "Tej roli używają jeszcze pracownicy. Najpierw przypisz im inną rolę.",
+    "confirmDelete": "Usunąć rolę {{name}}?",
+    "people_one": "{{count}} osoba",
+    "people_few": "{{count}} osoby",
+    "people_many": "{{count}} osób",
+    "people_other": "{{count}} osoby",
+    "affects_one": "Zmiany dotyczą {{count}} osoby z tą rolą.",
+    "affects_few": "Zmiany dotyczą {{count}} osób z tą rolą.",
+    "affects_many": "Zmiany dotyczą {{count}} osób z tą rolą.",
+    "affects_other": "Zmiany dotyczą {{count}} osób z tą rolą."
+  },
+  "permissions": {
+    "clients.view": "Przeglądanie klientów i aut",
+    "clients.manage": "Dodawanie i edycja klientów i aut",
+    "jobs.view": "Przeglądanie zleceń",
+    "jobs.create": "Tworzenie zleceń",
+    "jobs.edit": "Edycja zleceń i zmiana statusu",
+    "jobs.delete": "Usuwanie zleceń",
+    "photos.upload": "Dodawanie zdjęć przed/po",
+    "services.manage": "Zarządzanie cennikiem usług",
+    "reports.view": "Statystyki i przychody"
+  },
+  "errors": { "generic": "Coś poszło nie tak. Spróbuj ponownie." }
+}

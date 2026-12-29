@@ -1,0 +1,112 @@
+# Detailer Hub
+
+Open-source PWA for car detailing studios: clients, vehicles, jobs and before/after photos – on your phone, even in a garage with poor signal.
+
+🇵🇱 *Darmowa aplikacja dla studiów detailingowych: klienci, auta, zlecenia i zdjęcia przed/po. Interfejs po polsku i angielsku.*
+
+> 🚧 Work in progress – see the roadmap below.
+
+## Features
+
+- [x] Starter owner account with forced name / login / password change on first login
+- [x] Login + password (no email needed), secure httpOnly session cookie
+- [x] Account management for the owner: create, reset password, deactivate, delete
+- [x] New and reset accounts get a starter password that must be replaced at the next login
+- [x] Custom roles with permissions – permissions belong to the role, not to a person
+- [x] Emergency password reset from the terminal for owners
+- [x] Polish & English UI
+- [x] Installable PWA
+- [ ] Clients & vehicles
+- [ ] Jobs with service catalog and statuses
+- [ ] Before/after photos with comparison slider
+- [ ] Vehicle intake protocol (PDF) with damage map and client signature
+- [ ] Offline mode with background sync
+- [ ] Client status link
+
+## Tech stack
+
+| Part | Technology |
+| --- | --- |
+| Frontend | React, TypeScript, Vite, Tailwind CSS, vite-plugin-pwa, i18next |
+| Backend | Node.js, Fastify, Drizzle ORM, Zod |
+| Database | PostgreSQL |
+| Dev tooling | Docker Compose, npm workspaces |
+
+## Project structure
+
+```
+apps/
+  server/          Fastify API
+    migrations/    SQL migrations, applied automatically on start
+    src/routes/    API endpoints
+    src/scripts/   terminal commands (password reset)
+    src/permissions.ts  list of all permissions
+  web/             React PWA
+    src/locales/   translations (pl, en)
+    src/pages/     screens
+docker-compose.yml PostgreSQL for local development
+```
+
+## Running locally
+
+Requirements: [Node.js](https://nodejs.org) 22+ and [Docker Desktop](https://www.docker.com/products/docker-desktop/).
+
+```bash
+npm install
+npm run db:up                                    # start PostgreSQL
+cp apps/server/.env.example apps/server/.env     # then set JWT_SECRET
+npm run dev:server                               # API on http://localhost:3000
+npm run dev:web                                  # app on http://localhost:5173
+```
+
+Open http://localhost:5173 and log in with the starter owner account:
+
+| Login | Password |
+| --- | --- |
+| `admin` | `a1234567890` |
+
+It is created automatically when the database has no accounts. Right after logging in you must enter your first and last name and choose your own login and password – until then the rest of the app is locked and the starter credentials stop working once you save.
+
+There is no public sign-up: accounts are created by the owner in **Team**. Every new account – and every account whose password the owner resets – gets the same starter password `a1234567890`; the user must choose their own password (typed twice) right after logging in.
+
+## Roles and permissions
+
+- **Owner** is a built-in role with every permission. Only owners manage accounts and roles.
+- Everyone else has exactly one **role**, created by the owner in **Roles** (a starter role *Pracownik* exists on a fresh install).
+- Permissions belong to the role, never to a single person: change a role and the change applies to everyone who has it. To give someone different permissions, give them a different role.
+- A role that someone still has cannot be deleted – move those people to another role first.
+
+Available permissions are listed in [`apps/server/src/permissions.ts`](apps/server/src/permissions.ts). A feature protects its API with `requirePermission("jobs.view")`.
+
+## Forgot your password?
+
+**Employee** – ask the owner: **Team → Reset password**. The account goes back to the starter password `a1234567890`, and a new password must be chosen at the next login.
+
+**Owner** – if there is another owner, they can reset your password the same way. If you are the only owner, run this on the computer or server where Detailer Hub runs, in the project folder:
+
+```bash
+npm run reset-password             # shows the logins of all owners (if you forgot the login too)
+npm run reset-password -- <login>  # sets the starter password for that account
+```
+
+Then log in with your login and `a1234567890` – you will be asked to choose a new password. The command also re-activates the account if it was deactivated. It needs access to the database, so only the person who runs the server can use it – nobody can do it through the app.
+
+<details>
+<summary>🇵🇱 Zapomniałeś hasła?</summary>
+
+**Pracownik** – poproś właściciela: **Zespół → Resetuj hasło**. Konto wróci do hasła startowego `a1234567890`, a przy następnym logowaniu trzeba ustawić nowe.
+
+**Właściciel** – jeśli w studiu jest drugi właściciel, może zresetować Ci hasło tak samo. Jeśli jesteś jedynym właścicielem, uruchom w folderze projektu, na komputerze lub serwerze, na którym działa Detailer Hub:
+
+```bash
+npm run reset-password             # pokazuje loginy wszystkich właścicieli (gdy nie pamiętasz też loginu)
+npm run reset-password -- <login>  # ustawia hasło startowe dla tego konta
+```
+
+Potem zaloguj się swoim loginem i hasłem `a1234567890` – aplikacja poprosi o ustawienie nowego hasła. Polecenie odblokowuje też konto, jeśli było dezaktywowane. Działa tylko z dostępem do bazy danych, więc nikt nie zrobi tego przez samą aplikację.
+
+</details>
+
+## License
+
+[MIT](LICENSE)
