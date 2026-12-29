@@ -20,6 +20,27 @@ export type SessionUser = User & {
   permissions: string[];
 };
 
+export type Vehicle = {
+  id: string;
+  clientId: string;
+  make: string;
+  model: string;
+  plate: string | null;
+  color: string | null;
+  year: number | null;
+  notes: string | null;
+};
+
+export type Client = {
+  id: string;
+  name: string;
+  phone: string | null;
+  email: string | null;
+  notes: string | null;
+  createdAt: string;
+  vehicles: Vehicle[];
+};
+
 export type Role = {
   id: string;
   name: string;

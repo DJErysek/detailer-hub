@@ -5,6 +5,8 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { useAuth } from "./auth";
 import { AppLayout } from "./components/AppLayout";
 import { ChangePasswordPage } from "./pages/ChangePasswordPage";
+import { ClientPage } from "./pages/ClientPage";
+import { ClientsPage } from "./pages/ClientsPage";
 import { CompleteProfilePage } from "./pages/CompleteProfilePage";
 import { HomePage } from "./pages/HomePage";
 import { LoginPage } from "./pages/LoginPage";
@@ -27,6 +29,12 @@ export function App() {
       <Routes>
         <Route element={<AppLayout />}>
           <Route index element={<HomePage />} />
+          {user.permissions.includes("clients.view") && (
+            <>
+              <Route path="clients" element={<ClientsPage />} />
+              <Route path="clients/:id" element={<ClientPage />} />
+            </>
+          )}
           {user.isOwner && <Route path="team" element={<TeamPage />} />}
           {user.isOwner && <Route path="roles" element={<RolesPage />} />}
           <Route path="*" element={<Navigate to="/" replace />} />

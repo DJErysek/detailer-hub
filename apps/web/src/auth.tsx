@@ -36,6 +36,13 @@ export function useAuth() {
   return ctx;
 }
 
+// Can the logged-in person do this? Used to hide buttons they cannot use.
+// (The server checks again – hiding a button is only for convenience.)
+export function useCan() {
+  const { user } = useAuth();
+  return (permission: string) => Boolean(user?.permissions.includes(permission));
+}
+
 export function fullName(user: Pick<User, "firstName" | "lastName">) {
   return `${user.firstName} ${user.lastName}`.trim();
 }

@@ -16,7 +16,7 @@ Open-source PWA for car detailing studios: clients, vehicles, jobs and before/af
 - [x] Emergency password reset from the terminal for owners
 - [x] Polish & English UI
 - [x] Installable PWA
-- [ ] Clients & vehicles
+- [x] Clients & vehicles: search by name, phone, email or plate; one-tap call / SMS / email
 - [ ] Jobs with service catalog and statuses
 - [ ] Before/after photos with comparison slider
 - [ ] Vehicle intake protocol (PDF) with damage map and client signature

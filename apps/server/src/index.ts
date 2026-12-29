@@ -7,6 +7,7 @@ import { ensureDefaultOwner, SESSION_COOKIE } from "./auth.js";
 import { runMigrations } from "./db/migrate.js";
 import { env } from "./env.js";
 import { authRoutes } from "./routes/auth.js";
+import { clientRoutes } from "./routes/clients.js";
 import { roleRoutes } from "./routes/roles.js";
 import { userRoutes } from "./routes/users.js";
 
@@ -31,6 +32,7 @@ app.get("/api/health", async () => ({ ok: true }));
 await app.register(authRoutes);
 await app.register(userRoutes);
 await app.register(roleRoutes);
+await app.register(clientRoutes);
 
 await runMigrations((msg) => app.log.info(msg));
 await ensureDefaultOwner((msg) => app.log.warn(msg));

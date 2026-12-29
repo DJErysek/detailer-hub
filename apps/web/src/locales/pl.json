@@ -7,6 +7,9 @@
     "passwordHint": "Co najmniej 8 znaków.",
     "firstName": "Imię",
     "lastName": "Nazwisko",
+    "cancel": "Anuluj",
+    "edit": "Edytuj",
+    "delete": "Usuń",
     "save": "Zapisz",
     "logout": "Wyloguj",
     "loading": "Ładowanie…"
@@ -30,10 +33,10 @@
     "intro": "Cześć, {{name}}! Logujesz się hasłem startowym. Wymyśl własne hasło – startowe przestanie działać.",
     "submit": "Zapisz hasło"
   },
-  "nav": { "home": "Pulpit", "team": "Zespół", "roles": "Role" },
+  "nav": { "home": "Pulpit", "clients": "Klienci", "team": "Zespół", "roles": "Role" },
   "home": {
     "hello": "Cześć, {{name}}!",
-    "soon": "Zlecenia, klienci i zdjęcia pojawią się w kolejnym kroku.",
+    "soon": "Zlecenia i zdjęcia pojawią się w kolejnym kroku.",
     "yourRole": "Twoja rola",
     "youCan": "Możesz:",
     "noPermissions": "Twoja rola nie ma jeszcze żadnych uprawnień. Poproś właściciela o ich nadanie."
@@ -78,6 +81,38 @@
     "affects_few": "Zmiany dotyczą {{count}} osób z tą rolą.",
     "affects_many": "Zmiany dotyczą {{count}} osób z tą rolą.",
     "affects_other": "Zmiany dotyczą {{count}} osób z tą rolą."
+  },
+  "clients": {
+    "title": "Klienci",
+    "add": "Dodaj klienta",
+    "create": "Dodaj klienta",
+    "search": "Szukaj po nazwisku, telefonie, e-mailu lub rejestracji…",
+    "empty": "Nie ma jeszcze żadnych klientów.",
+    "noResults": "Nic nie znaleziono.",
+    "notFound": "Nie ma takiego klienta.",
+    "back": "Wszyscy klienci",
+    "name": "Imię i nazwisko lub firma",
+    "namePlaceholder": "np. Jan Kowalski",
+    "phone": "Telefon",
+    "email": "E-mail (opcjonalnie)",
+    "notes": "Notatki",
+    "noContact": "Brak danych kontaktowych",
+    "call": "Zadzwoń",
+    "sms": "SMS",
+    "sendEmail": "Wyślij e-mail",
+    "confirmDelete": "Usunąć klienta {{name}} razem z jego autami? Tego nie da się cofnąć."
+  },
+  "vehicles": {
+    "title": "Auta",
+    "add": "Dodaj auto",
+    "empty": "Ten klient nie ma jeszcze żadnego auta.",
+    "make": "Marka",
+    "model": "Model",
+    "plate": "Rejestracja",
+    "color": "Kolor",
+    "year": "Rocznik",
+    "notes": "Notatki, np. rysa na drzwiach",
+    "confirmDelete": "Usunąć auto {{name}}?"
   },
   "permissions": {
     "clients.view": "Przeglądanie klientów i aut",

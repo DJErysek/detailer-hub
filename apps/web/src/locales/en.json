@@ -7,6 +7,9 @@
     "passwordHint": "At least 8 characters.",
     "firstName": "First name",
     "lastName": "Last name",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "delete": "Delete",
     "save": "Save",
     "logout": "Log out",
     "loading": "Loading…"
@@ -30,10 +33,10 @@
     "intro": "Hi, {{name}}! You are using the starter password. Choose your own – the starter one will stop working.",
     "submit": "Save password"
   },
-  "nav": { "home": "Dashboard", "team": "Team", "roles": "Roles" },
+  "nav": { "home": "Dashboard", "clients": "Clients", "team": "Team", "roles": "Roles" },
   "home": {
     "hello": "Hi, {{name}}!",
-    "soon": "Jobs, clients and photos are coming next.",
+    "soon": "Jobs and photos are coming next.",
     "yourRole": "Your role",
     "youCan": "You can:",
     "noPermissions": "Your role has no permissions yet. Ask the owner to grant some."
@@ -74,6 +77,38 @@
     "people_other": "{{count}} people",
     "affects_one": "Changes apply to {{count}} person with this role.",
     "affects_other": "Changes apply to {{count}} people with this role."
+  },
+  "clients": {
+    "title": "Clients",
+    "add": "Add client",
+    "create": "Add client",
+    "search": "Search by name, phone, email or plate…",
+    "empty": "No clients yet.",
+    "noResults": "Nothing found.",
+    "notFound": "Client not found.",
+    "back": "All clients",
+    "name": "Name or company",
+    "namePlaceholder": "e.g. John Smith",
+    "phone": "Phone",
+    "email": "Email (optional)",
+    "notes": "Notes",
+    "noContact": "No contact details",
+    "call": "Call",
+    "sms": "Text",
+    "sendEmail": "Send email",
+    "confirmDelete": "Delete {{name}} together with their vehicles? This cannot be undone."
+  },
+  "vehicles": {
+    "title": "Vehicles",
+    "add": "Add vehicle",
+    "empty": "This client has no vehicles yet.",
+    "make": "Make",
+    "model": "Model",
+    "plate": "Plate",
+    "color": "Color",
+    "year": "Year",
+    "notes": "Notes, e.g. scratch on the door",
+    "confirmDelete": "Delete the vehicle {{name}}?"
   },
   "permissions": {
     "clients.view": "View clients and vehicles",
