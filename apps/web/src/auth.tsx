@@ -1,6 +1,6 @@
 // Keeps track of who is logged in and shares it with every page.
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { api, type SessionUser, type User } from "./api";
+import { api, setSessionLostHandler, type SessionUser, type User } from "./api";
 
 type AuthState = {
   user: SessionUser | null;
@@ -16,6 +16,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    setSessionLostHandler(() => setUser(null));
     api<SessionUser>("/auth/me")
       .then(setUser)
       .catch(() => setUser(null))

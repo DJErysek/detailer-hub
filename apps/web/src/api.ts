@@ -88,6 +88,13 @@ export class ApiError extends Error {
   }
 }
 
+// Called when the server says we are no longer logged in (session expired,
+// logged out in another tab, account deactivated). Set by AuthProvider.
+let onSessionLost: (() => void) | null = null;
+export function setSessionLostHandler(handler: (() => void) | null) {
+  onSessionLost = handler;
+}
+
 export async function api<T>(path: string, options: { method?: string; body?: unknown } = {}): Promise<T> {
   const res = await fetch(`/api${path}`, {
     method: options.method ?? "GET",
@@ -101,6 +108,12 @@ export async function api<T>(path: string, options: { method?: string; body?: un
     // reload, so the "set your password" screen appears.
     if (data.error === "password_change_required" || data.error === "profile_incomplete") {
       window.location.reload();
+    }
+    // Session gone: show the login screen. The page that asked is about to
+    // disappear, so its request just never finishes instead of failing loudly.
+    if (data.error === "unauthorized" && path !== "/auth/me" && onSessionLost) {
+      onSessionLost();
+      return new Promise<T>(() => {});
     }
     throw new ApiError(res.status, data.error ?? "unknown");
   }
