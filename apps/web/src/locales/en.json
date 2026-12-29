@@ -170,7 +170,10 @@
       "in_progress": "Start work",
       "done": "Mark as ready",
       "picked_up": "Client picked up the car"
-    }
+    },
+    "notifySms": "Text the client",
+    "notifySmsHint": "Opens a text message with the wording filled in – just press Send.",
+    "readySms": "Hello! Your car {{car}} is ready for pickup. Amount due: {{total}}. See you soon!"
   },
   "photos": {
     "title": "Photos",

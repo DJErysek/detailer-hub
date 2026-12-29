@@ -45,6 +45,19 @@ export function JobPage() {
 
   const tel = job.client.phone?.replace(/[^\d+]/g, "");
 
+  // Ready for pickup → a ready-made text message for the client.
+  // The link only opens the phone's own SMS app with the text filled in:
+  // the message goes from the studio's phone, nothing is sent by the server.
+  let readySmsLink: string | null = null;
+  if (tel && job.status === "done") {
+    const { make, model, plate } = job.vehicle;
+    const car = plate ? `${make} ${model} (${plate})` : `${make} ${model}`;
+    const text = t("jobs.readySms", { car, total: format.money(job.total) });
+    // iPhones expect "sms:123&body=…", everyone else "sms:123?body=…".
+    const separator = /iPhone|iPad|iPod/.test(navigator.userAgent) ? "&" : "?";
+    readySmsLink = `sms:${tel}${separator}body=${encodeURIComponent(text)}`;
+  }
+
   return (
     <div className="space-y-5">
       <div>
@@ -78,6 +91,22 @@ export function JobPage() {
             </a>
           )}
         </div>
+
+        {readySmsLink && (
+          <div className="space-y-1.5 rounded-xl border border-emerald-800/60 bg-emerald-950/40 p-3">
+            <a className="btn w-full gap-2 bg-emerald-500 sm:w-auto" href={readySmsLink}>
+              <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="size-5">
+                <path
+                  fillRule="evenodd"
+                  d="M10 2c-4.42 0-8 2.91-8 6.5 0 1.86.97 3.54 2.52 4.72-.1 1.1-.5 2.13-1.2 2.97a.5.5 0 0 0 .44.81c1.73-.13 3.18-.74 4.24-1.55.64.13 1.31.2 2 .2 4.42 0 8-2.91 8-6.5S14.42 2 10 2Z"
+                  clipRule="evenodd"
+                />
+              </svg>
+              {t("jobs.notifySms")}
+            </a>
+            <p className="text-xs text-muted">{t("jobs.notifySmsHint")}</p>
+          </div>
+        )}
 
         {canEdit && (
           <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">

@@ -174,7 +174,10 @@
       "in_progress": "Rozpocznij pracę",
       "done": "Oznacz jako gotowe",
       "picked_up": "Klient odebrał auto"
-    }
+    },
+    "notifySms": "Powiadom klienta SMS-em",
+    "notifySmsHint": "Otworzy SMS-a z gotową treścią – wystarczy nacisnąć „Wyślij”.",
+    "readySms": "Dzień dobry! Państwa samochód {{car}} jest gotowy do odbioru. Do zapłaty: {{total}}. Zapraszamy!"
   },
   "photos": {
     "title": "Zdjęcia",
