@@ -6,7 +6,8 @@
     "dev": "tsx watch --env-file=.env src/index.ts",
     "build": "tsc",
     "start": "node --env-file=.env dist/index.js",
-    "reset-password": "tsx --env-file=.env src/scripts/reset-password.ts"
+    "reset-password": "tsx --env-file=.env src/scripts/reset-password.ts",
+    "seed": "tsx --env-file=.env src/scripts/seed.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.6",

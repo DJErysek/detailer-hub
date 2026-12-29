@@ -90,6 +90,16 @@ It is created automatically when the database has no accounts. Right after loggi
 
 There is no public sign-up: accounts are created by the owner in **Team**. Every new account – and every account whose password the owner resets – gets the same starter password `a1234567890`; the user must choose their own password (typed twice) right after logging in.
 
+### Demo data
+
+Want to click around without typing everything in?
+
+```bash
+npm run db:seed
+```
+
+It adds a made-up studio: a price list of 10 services, 3 employees (`kwojcik` – shift lead, `pzielinski` and `mkowalczyk` – employees, all with the starter password), 8 clients with 14 cars and 15 jobs in every status, dated around today. It only **adds** data – existing accounts, clients and jobs are never touched – and running it again does nothing. All names, phone numbers, e-mails and plates are invented.
+
 ## Photos and backups
 
 Photos are saved as files in `apps/server/uploads/` (change it with `UPLOAD_DIR` in `apps/server/.env`); the database only stores their names. **Back up both the database and this folder** – one without the other is incomplete. The folder is in `.gitignore`, so clients' photos never end up in the repository.
