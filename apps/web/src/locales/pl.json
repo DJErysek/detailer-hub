@@ -177,7 +177,9 @@
     },
     "notifySms": "Powiadom klienta SMS-em",
     "notifySmsHint": "Otworzy SMS-a z gotową treścią – wystarczy nacisnąć „Wyślij”.",
-    "readySms": "Dzień dobry! Państwa samochód {{car}} jest gotowy do odbioru. Do zapłaty: {{total}}. Zapraszamy!"
+    "readySms": "Dzień dobry! Państwa samochód {{car}} jest gotowy do odbioru. Do zapłaty: {{total}}. Zapraszamy!",
+    "cancel": "Anuluj zlecenie",
+    "confirmCancel": "Anulować zlecenie #{{number}}? W razie pomyłki status można potem zmienić z powrotem."
   },
   "photos": {
     "title": "Zdjęcia",

@@ -173,7 +173,9 @@
     },
     "notifySms": "Text the client",
     "notifySmsHint": "Opens a text message with the wording filled in – just press Send.",
-    "readySms": "Hello! Your car {{car}} is ready for pickup. Amount due: {{total}}. See you soon!"
+    "readySms": "Hello! Your car {{car}} is ready for pickup. Amount due: {{total}}. See you soon!",
+    "cancel": "Cancel job",
+    "confirmCancel": "Cancel job #{{number}}? If it was a mistake, the status can be changed back later."
   },
   "photos": {
     "title": "Photos",

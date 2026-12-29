@@ -37,6 +37,13 @@ export function JobPage() {
   const next = NEXT_STATUS[job.status];
   const setStatus = async (status: JobStatus) => setJob(await api<Job>(`/jobs/${job.id}/status`, { method: "PATCH", body: { status } }));
 
+  // Wrong car, client didn't come… Only open jobs can be cancelled.
+  const canCancel = canEdit && (job.status === "new" || job.status === "in_progress" || job.status === "done");
+  async function cancel() {
+    if (!window.confirm(t("jobs.confirmCancel", { number: job!.number }))) return;
+    await setStatus("cancelled");
+  }
+
   async function remove() {
     if (!window.confirm(t("jobs.confirmDelete", { number: job!.number }))) return;
     await api(`/jobs/${job!.id}`, { method: "DELETE" });
@@ -65,11 +72,20 @@ export function JobPage() {
       </div>
 
       <section className="card space-y-4">
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold">
-            {t("jobs.job")} #{job.number}
-          </h1>
-          <StatusBadge status={job.status} />
+        {/* Title and status on the left (they may wrap on a phone),
+            the cancel button always in the top right corner. */}
+        <div className="flex items-start gap-3">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+            <h1 className="text-2xl font-semibold">
+              {t("jobs.job")} #{job.number}
+            </h1>
+            <StatusBadge status={job.status} />
+          </div>
+          {canCancel && (
+            <button className="btn-ghost shrink-0 hover:border-red-800 hover:text-red-400" onClick={cancel}>
+              {t("jobs.cancel")}
+            </button>
+          )}
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <div className="mr-auto min-w-0">
