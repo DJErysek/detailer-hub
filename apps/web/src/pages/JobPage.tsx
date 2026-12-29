@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router";
-import { api, JOB_STATUSES, type Job, type JobStatus } from "../api";
+import { api, JOB_STATUSES, type Job, type JobEvent, type JobStatus } from "../api";
 import { BackLink } from "../components/BackLink";
 import { useDialog } from "../components/Dialog";
 import { useCan } from "../auth";
@@ -240,35 +240,43 @@ export function JobPage() {
 
       <JobPhotos jobId={job.id} canUpload={can("photos.upload")} />
 
-      {/* History: who created the job and who changed its status – newest on top. */}
-      <section className="card space-y-4">
-        <h2 className="text-lg font-semibold">{t("jobs.history.title")}</h2>
-        <ol className="relative space-y-4 border-l border-border pl-5">
-          {[...job.history].reverse().map((event) => (
-            <li key={event.id} className="relative">
-              {/* A dot on the line; the newest one is highlighted. */}
-              <span
-                className={`absolute top-1.5 -left-[25px] size-2.5 rounded-full ring-4 ring-surface ${
-                  event === job.history[job.history.length - 1] ? "bg-accent" : "bg-slate-600"
-                }`}
-              />
-              <div className="flex flex-wrap items-center gap-2 text-sm">
-                {event.type === "created" ? (
-                  <span className="font-medium">{t("jobs.history.created")}</span>
-                ) : (
-                  <>
-                    <span className="font-medium">{t("jobs.history.statusChanged")}</span>
-                    <StatusBadge status={event.status!} />
-                  </>
-                )}
-              </div>
-              <p className="mt-0.5 text-xs text-muted">
-                {event.user ? `${event.user.firstName} ${event.user.lastName}` : t("jobs.history.unknownUser")} · {format.dateTime(event.createdAt)}
-              </p>
-            </li>
-          ))}
-        </ol>
-      </section>
+      {/* Only with the jobs.history permission – without it the server sends null. */}
+      {job.history && <JobHistory history={job.history} />}
     </div>
+  );
+}
+
+// Who created the job and who changed its status – newest on top.
+function JobHistory({ history }: { history: JobEvent[] }) {
+  const { t } = useTranslation();
+  const format = useFormat();
+  const newest = history.at(-1);
+  return (
+    <section className="card space-y-4">
+      <h2 className="text-lg font-semibold">{t("jobs.history.title")}</h2>
+      <ol className="relative space-y-4 border-l border-border pl-5">
+        {[...history].reverse().map((event) => (
+          <li key={event.id} className="relative">
+            {/* A dot on the line; the newest one is highlighted. */}
+            <span
+              className={`absolute top-1.5 -left-[25px] size-2.5 rounded-full ring-4 ring-surface ${event === newest ? "bg-accent" : "bg-slate-600"}`}
+            />
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+              {event.type === "created" ? (
+                <span className="font-medium">{t("jobs.history.created")}</span>
+              ) : (
+                <>
+                  <span className="font-medium">{t("jobs.history.statusChanged")}</span>
+                  <StatusBadge status={event.status!} />
+                </>
+              )}
+            </div>
+            <p className="mt-0.5 text-xs text-muted">
+              {event.user ? `${event.user.firstName} ${event.user.lastName}` : t("jobs.history.unknownUser")} · {format.dateTime(event.createdAt)}
+            </p>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }

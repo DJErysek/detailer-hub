@@ -224,6 +224,7 @@
     "jobs.create": "Create jobs",
     "jobs.edit": "Edit jobs and change status",
     "jobs.delete": "Delete jobs",
+    "jobs.history": "Job history (who created it, who changed the status)",
     "photos.upload": "Add before/after photos",
     "services.manage": "Manage the service catalog",
     "reports.view": "Statistics and revenue"

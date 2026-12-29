@@ -10,6 +10,7 @@ export const PERMISSIONS = [
   "jobs.create", // create new jobs
   "jobs.edit", // change jobs and their status
   "jobs.delete", // delete jobs
+  "jobs.history", // see who created a job and who changed its status
   "photos.upload", // add before/after photos
   "services.manage", // edit the service catalog and prices
   "reports.view", // see statistics and revenue

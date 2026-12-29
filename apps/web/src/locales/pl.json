@@ -232,6 +232,7 @@
     "jobs.create": "Tworzenie zleceń",
     "jobs.edit": "Edycja zleceń i zmiana statusu",
     "jobs.delete": "Usuwanie zleceń",
+    "jobs.history": "Historia zleceń (kto utworzył, kto zmienił status)",
     "photos.upload": "Dodawanie zdjęć przed/po",
     "services.manage": "Zarządzanie cennikiem usług",
     "reports.view": "Statystyki i przychody"

@@ -28,7 +28,7 @@ const SERVICES = [
   { name: "Ozonowanie wnętrza", price: 10000 },
 ];
 
-const SHIFT_LEAD = { name: "Kierownik zmiany", permissions: ["clients.view", "clients.manage", "jobs.view", "jobs.create", "jobs.edit", "jobs.delete", "photos.upload", "services.manage"] };
+const SHIFT_LEAD = { name: "Kierownik zmiany", permissions: ["clients.view", "clients.manage", "jobs.view", "jobs.create", "jobs.edit", "jobs.delete", "jobs.history", "photos.upload", "services.manage"] };
 
 // Employees get the starter password and must change it at first login.
 const EMPLOYEES = [

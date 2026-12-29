@@ -73,7 +73,8 @@ export type JobEvent = {
   user: { firstName: string; lastName: string } | null; // null: account deleted
 };
 
-export type Job = JobSummary & { items: JobItem[]; history: JobEvent[] };
+// history is null without the jobs.history permission.
+export type Job = JobSummary & { items: JobItem[]; history: JobEvent[] | null };
 
 export type Role = {
   id: string;

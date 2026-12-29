@@ -3,7 +3,7 @@
 //   jobs.edit   – change services, assignee, date and status
 //   jobs.delete – delete jobs
 import { and, asc, desc, eq, ilike, inArray, or, sql, type SQL } from "drizzle-orm";
-import type { FastifyInstance } from "fastify";
+import type { FastifyInstance, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { requirePermission } from "../auth.js";
 import { db } from "../db/index.js";
@@ -83,11 +83,13 @@ function shape({ assigneeFirstName, assigneeLastName, ...job }: JobRow) {
   };
 }
 
-async function loadJob(id: string) {
+// The history is sent only to people with the jobs.history permission.
+async function loadJob(id: string, request: FastifyRequest) {
   const [row] = await selectJobs(eq(jobs.id, id));
   if (!row) return null;
   const items = await db.select().from(jobItems).where(eq(jobItems.jobId, id)).orderBy(asc(jobItems.position));
-  return { ...shape(row), items, history: await loadHistory(id) };
+  const history = request.permissions!.includes("jobs.history") ? await loadHistory(id) : null;
+  return { ...shape(row), items, history };
 }
 
 // Who created the job and who changed its status to what – oldest first.
@@ -159,7 +161,7 @@ export async function jobRoutes(app: FastifyInstance) {
 
   app.get("/api/jobs/:id", { preHandler: requirePermission("jobs.view") }, async (request, reply) => {
     const { id } = idParams.parse(request.params);
-    const job = await loadJob(id);
+    const job = await loadJob(id, request);
     if (!job) return reply.code(404).send({ error: "not_found" });
     return job;
   });
@@ -191,7 +193,7 @@ export async function jobRoutes(app: FastifyInstance) {
       return job.id;
     });
     publish({ type: "job", id });
-    return reply.code(201).send(await loadJob(id));
+    return reply.code(201).send(await loadJob(id, request));
   });
 
   app.put("/api/jobs/:id", { preHandler: requirePermission("jobs.edit") }, async (request, reply) => {
@@ -214,7 +216,7 @@ export async function jobRoutes(app: FastifyInstance) {
     });
     if (!found) return reply.code(404).send({ error: "not_found" });
     publish({ type: "job", id });
-    return loadJob(id);
+    return loadJob(id, request);
   });
 
   app.patch("/api/jobs/:id/status", { preHandler: requirePermission("jobs.edit") }, async (request, reply) => {
@@ -233,7 +235,7 @@ export async function jobRoutes(app: FastifyInstance) {
     });
     if (!found) return reply.code(404).send({ error: "not_found" });
     publish({ type: "job", id });
-    return loadJob(id);
+    return loadJob(id, request);
   });
 
   app.delete("/api/jobs/:id", { preHandler: requirePermission("jobs.delete") }, async (request, reply) => {
