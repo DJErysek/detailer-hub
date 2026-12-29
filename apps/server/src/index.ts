@@ -8,6 +8,7 @@ import { ensureDefaultOwner, SESSION_COOKIE } from "./auth.js";
 import { runMigrations } from "./db/migrate.js";
 import { env } from "./env.js";
 import { liveRoutes } from "./live.js";
+import { dashboardRoutes } from "./routes/dashboard.js";
 import { authRoutes } from "./routes/auth.js";
 import { clientRoutes } from "./routes/clients.js";
 import { jobRoutes } from "./routes/jobs.js";
@@ -52,6 +53,7 @@ await app.register(serviceRoutes);
 await app.register(jobRoutes);
 await app.register(photoRoutes);
 await app.register(liveRoutes);
+await app.register(dashboardRoutes);
 
 await ensureUploadDir();
 await runMigrations((msg) => app.log.info(msg));

@@ -45,7 +45,6 @@
   },
   "home": {
     "hello": "Hi, {{name}}!",
-    "soon": "Next on the roadmap: vehicle intake protocol (PDF) with the client's signature.",
     "yourRole": "Your role",
     "youCan": "You can:",
     "noPermissions": "Your role has no permissions yet. Ask the owner to grant some."
@@ -235,5 +234,51 @@
   "dialog": {
     "back": "Go back",
     "ok": "OK"
+  },
+  "dashboard": {
+    "periodLabel": "Period",
+    "range": {
+      "24h": "24 h",
+      "7d": "7 days",
+      "14d": "14 days",
+      "30d": "30 days",
+      "1y": "Year"
+    },
+    "period": {
+      "24h": "Summary of the last 24 hours",
+      "7d": "Summary of the last 7 days",
+      "14d": "Summary of the last 14 days",
+      "30d": "Summary of the last 30 days",
+      "1y": "Summary of the last year"
+    },
+    "jobs": "Jobs",
+    "created": "Created",
+    "open": "Open",
+    "openHint": "of those created – not picked up yet",
+    "closed": "Finished",
+    "closedHint": "of those created – car picked up",
+    "cancelled": "Cancelled",
+    "noJobs": "No jobs were created in this period.",
+    "money": "Money",
+    "revenue": "Revenue",
+    "revenueHint_one": "{{count}} car picked up in this period",
+    "revenueHint_other": "{{count}} cars picked up in this period",
+    "createdValue": "Value of new jobs",
+    "createdValueHint": "created in this period, without cancelled ones",
+    "average": "Average job value",
+    "averageHint": "new jobs, without cancelled ones",
+    "overdueTitle_one": "{{count}} job is over 24 h past its date",
+    "overdueTitle_other": "{{count}} jobs are over 24 h past their date",
+    "myOverdueTitle_one": "You have {{count}} job over 24 h past its date",
+    "myOverdueTitle_other": "You have {{count}} jobs over 24 h past their date",
+    "overdueHint": "Still not closed. Shown always, whatever period is chosen.",
+    "myWork": "Your work",
+    "myOpen": "Your open jobs",
+    "myInProgress": "In progress",
+    "markedDone": "Marked as ready",
+    "handedOver": "Handed over",
+    "now": "now",
+    "upcoming": "Upcoming jobs",
+    "nothingUpcoming": "You have no open jobs assigned."
   }
 }

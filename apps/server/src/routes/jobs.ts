@@ -40,7 +40,7 @@ const updateBody = z.object(jobFields);
 const statusBody = z.object({ status: z.enum(JOB_STATUSES) });
 
 // "open" = everything that is not finished yet.
-const OPEN_STATUSES = ["new", "in_progress", "done"] as const;
+export const OPEN_STATUSES = ["new", "in_progress", "done"] as const;
 const listQuery = z.object({
   status: z.enum([...JOB_STATUSES, "open"]).optional(),
   clientId: z.uuid().optional(),
@@ -48,10 +48,10 @@ const listQuery = z.object({
 });
 
 // Sum of the job's items, calculated by the database.
-const total = sql<number>`(select coalesce(sum(${jobItems.price}), 0) from ${jobItems} where ${jobItems.jobId} = ${jobs.id})::int`;
+export const total = sql<number>`(select coalesce(sum(${jobItems.price}), 0) from ${jobItems} where ${jobItems.jobId} = ${jobs.id})::int`;
 
 // One query that returns a job together with its car, client and assignee.
-function selectJobs(where?: SQL) {
+export function selectJobs(where?: SQL) {
   return db
     .select({
       id: jobs.id,
@@ -76,7 +76,7 @@ function selectJobs(where?: SQL) {
 }
 
 type JobRow = Awaited<ReturnType<typeof selectJobs>>[number];
-function shape({ assigneeFirstName, assigneeLastName, ...job }: JobRow) {
+export function shape({ assigneeFirstName, assigneeLastName, ...job }: JobRow) {
   return {
     ...job,
     assignee: job.assignedTo ? { id: job.assignedTo, firstName: assigneeFirstName!, lastName: assigneeLastName! } : null,

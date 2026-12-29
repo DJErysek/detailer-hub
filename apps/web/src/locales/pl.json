@@ -45,7 +45,6 @@
   },
   "home": {
     "hello": "Cześć, {{name}}!",
-    "soon": "Następne w planie: protokół przyjęcia auta (PDF) z podpisem klienta.",
     "yourRole": "Twoja rola",
     "youCan": "Możesz:",
     "noPermissions": "Twoja rola nie ma jeszcze żadnych uprawnień. Poproś właściciela o ich nadanie."
@@ -243,5 +242,57 @@
   "dialog": {
     "back": "Wróć",
     "ok": "OK"
+  },
+  "dashboard": {
+    "periodLabel": "Okres",
+    "range": {
+      "24h": "24 h",
+      "7d": "7 dni",
+      "14d": "14 dni",
+      "30d": "30 dni",
+      "1y": "Rok"
+    },
+    "period": {
+      "24h": "Podsumowanie z ostatnich 24 godzin",
+      "7d": "Podsumowanie z ostatnich 7 dni",
+      "14d": "Podsumowanie z ostatnich 14 dni",
+      "30d": "Podsumowanie z ostatnich 30 dni",
+      "1y": "Podsumowanie z ostatniego roku"
+    },
+    "jobs": "Zlecenia",
+    "created": "Utworzone",
+    "open": "Otwarte",
+    "openHint": "z utworzonych – jeszcze nieodebrane",
+    "closed": "Zakończone",
+    "closedHint": "z utworzonych – auto odebrane",
+    "cancelled": "Anulowane",
+    "noJobs": "W tym okresie nie utworzono żadnych zleceń.",
+    "money": "Pieniądze",
+    "revenue": "Przychód",
+    "revenueHint_one": "{{count}} auto odebrane w tym okresie",
+    "revenueHint_few": "{{count}} auta odebrane w tym okresie",
+    "revenueHint_many": "{{count}} aut odebranych w tym okresie",
+    "revenueHint_other": "{{count}} auta odebrane w tym okresie",
+    "createdValue": "Wartość nowych zleceń",
+    "createdValueHint": "utworzone w tym okresie, bez anulowanych",
+    "average": "Średnia wartość zlecenia",
+    "averageHint": "nowe zlecenia, bez anulowanych",
+    "overdueTitle_one": "{{count}} zlecenie jest ponad 24 h po terminie",
+    "overdueTitle_few": "{{count}} zlecenia są ponad 24 h po terminie",
+    "overdueTitle_many": "{{count}} zleceń jest ponad 24 h po terminie",
+    "overdueTitle_other": "{{count}} zlecenia są ponad 24 h po terminie",
+    "myOverdueTitle_one": "Masz {{count}} zlecenie ponad 24 h po terminie",
+    "myOverdueTitle_few": "Masz {{count}} zlecenia ponad 24 h po terminie",
+    "myOverdueTitle_many": "Masz {{count}} zleceń ponad 24 h po terminie",
+    "myOverdueTitle_other": "Masz {{count}} zlecenia ponad 24 h po terminie",
+    "overdueHint": "Nadal nie są zamknięte. Pokazujemy je zawsze, niezależnie od wybranego okresu.",
+    "myWork": "Twoja praca",
+    "myOpen": "Twoje otwarte zlecenia",
+    "myInProgress": "W trakcie",
+    "markedDone": "Oznaczone jako gotowe",
+    "handedOver": "Wydane klientom",
+    "now": "teraz",
+    "upcoming": "Najbliższe zlecenia",
+    "nothingUpcoming": "Nie masz przypisanych otwartych zleceń."
   }
 }
