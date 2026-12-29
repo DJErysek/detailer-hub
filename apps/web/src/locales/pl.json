@@ -45,7 +45,7 @@
   },
   "home": {
     "hello": "Cześć, {{name}}!",
-    "soon": "Zdjęcia przed/po pojawią się w kolejnym kroku.",
+    "soon": "Następne w planie: protokół przyjęcia auta (PDF) z podpisem klienta.",
     "yourRole": "Twoja rola",
     "youCan": "Możesz:",
     "noPermissions": "Twoja rola nie ma jeszcze żadnych uprawnień. Poproś właściciela o ich nadanie."
@@ -175,6 +175,26 @@
       "done": "Oznacz jako gotowe",
       "picked_up": "Klient odebrał auto"
     }
+  },
+  "photos": {
+    "title": "Zdjęcia",
+    "before": "Przed",
+    "after": "Po",
+    "add": "Dodaj zdjęcia",
+    "empty": "Brak zdjęć.",
+    "uploading": "Wysyłanie zdjęcia {{done}} z {{total}}…",
+    "failed_one": "Nie udało się wysłać {{count}} zdjęcia.",
+    "failed_few": "Nie udało się wysłać {{count}} zdjęć.",
+    "failed_many": "Nie udało się wysłać {{count}} zdjęć.",
+    "failed_other": "Nie udało się wysłać {{count}} zdjęć.",
+    "unreadable": "Nie udało się odczytać zdjęcia. Spróbuj formatu JPG lub PNG.",
+    "compare": "Porównanie przed / po",
+    "compareHint": "Przesuń suwak, aby porównać. Inne zdjęcie wybierzesz, otwierając je i klikając „Pokaż w porównaniu”.",
+    "useForCompare": "Pokaż w porównaniu",
+    "confirmDelete": "Usunąć to zdjęcie? Tego nie da się cofnąć.",
+    "close": "Zamknij",
+    "previous": "Poprzednie",
+    "next": "Następne"
   },
   "permissions": {
     "clients.view": "Przeglądanie klientów i aut",

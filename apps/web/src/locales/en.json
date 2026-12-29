@@ -45,7 +45,7 @@
   },
   "home": {
     "hello": "Hi, {{name}}!",
-    "soon": "Before/after photos are coming next.",
+    "soon": "Next on the roadmap: vehicle intake protocol (PDF) with the client's signature.",
     "yourRole": "Your role",
     "youCan": "You can:",
     "noPermissions": "Your role has no permissions yet. Ask the owner to grant some."
@@ -171,6 +171,24 @@
       "done": "Mark as ready",
       "picked_up": "Client picked up the car"
     }
+  },
+  "photos": {
+    "title": "Photos",
+    "before": "Before",
+    "after": "After",
+    "add": "Add photos",
+    "empty": "No photos.",
+    "uploading": "Uploading photo {{done}} of {{total}}…",
+    "failed_one": "{{count}} photo could not be uploaded.",
+    "failed_other": "{{count}} photos could not be uploaded.",
+    "unreadable": "Could not read the photo. Try a JPG or PNG file.",
+    "compare": "Before / after comparison",
+    "compareHint": "Drag the slider to compare. To pick another photo, open it and tap “Show in comparison”.",
+    "useForCompare": "Show in comparison",
+    "confirmDelete": "Delete this photo? This cannot be undone.",
+    "close": "Close",
+    "previous": "Previous",
+    "next": "Next"
   },
   "permissions": {
     "clients.view": "View clients and vehicles",

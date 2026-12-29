@@ -19,7 +19,7 @@ Open-source PWA for car detailing studios: clients, vehicles, jobs and before/af
 - [x] Clients & vehicles: search by name, phone, email or plate; one-tap call / SMS / email
 - [x] Price list of services (old jobs keep the price they were made with)
 - [x] Jobs: services with an automatic total, assigned employee, date, statuses (new → in progress → ready → picked up)
-- [ ] Before/after photos with comparison slider
+- [x] Before/after photos with a comparison slider – shrunk on the phone before upload (fast on poor signal, GPS data removed), private to logged-in staff
 - [ ] Vehicle intake protocol (PDF) with damage map and client signature
 - [ ] Offline mode with background sync
 - [ ] Client status link
@@ -42,6 +42,7 @@ apps/
     src/routes/    API endpoints
     src/scripts/   terminal commands (password reset)
     src/permissions.ts  list of all permissions
+    uploads/       uploaded photos (not in git)
   web/             React PWA
     src/locales/   translations (pl, en)
     src/pages/     screens
@@ -69,6 +70,10 @@ Open http://localhost:5173 and log in with the starter owner account:
 It is created automatically when the database has no accounts. Right after logging in you must enter your first and last name and choose your own login and password – until then the rest of the app is locked and the starter credentials stop working once you save.
 
 There is no public sign-up: accounts are created by the owner in **Team**. Every new account – and every account whose password the owner resets – gets the same starter password `a1234567890`; the user must choose their own password (typed twice) right after logging in.
+
+## Photos and backups
+
+Photos are saved as files in `apps/server/uploads/` (change it with `UPLOAD_DIR` in `apps/server/.env`); the database only stores their names. **Back up both the database and this folder** – one without the other is incomplete. The folder is in `.gitignore`, so clients' photos never end up in the repository.
 
 ## Roles and permissions
 

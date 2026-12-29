@@ -6,6 +6,7 @@ import { api, JOB_STATUSES, type Job, type JobStatus } from "../api";
 import { useCan } from "../auth";
 import { JobForm } from "../components/JobForm";
 import { StatusBadge } from "../components/JobList";
+import { JobPhotos } from "../components/JobPhotos";
 import { vehicleLabel } from "../components/VehicleForm";
 import { useFormat } from "../format";
 
@@ -154,6 +155,8 @@ export function JobPage() {
           </div>
         )}
       </section>
+
+      <JobPhotos jobId={job.id} canUpload={can("photos.upload")} />
     </div>
   );
 }

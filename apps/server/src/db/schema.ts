@@ -83,7 +83,24 @@ export const jobItems = pgTable("job_items", {
   position: integer("position").notNull().default(0),
 });
 
+export const PHOTO_KINDS = ["before", "after"] as const;
+
+export const jobPhotos = pgTable("job_photos", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  jobId: uuid("job_id")
+    .notNull()
+    .references(() => jobs.id, { onDelete: "cascade" }),
+  kind: text("kind", { enum: PHOTO_KINDS }).notNull(),
+  fileName: text("file_name").notNull(),
+  thumbName: text("thumb_name").notNull(),
+  contentType: text("content_type").notNull(),
+  size: integer("size").notNull(),
+  uploadedBy: uuid("uploaded_by").references(() => users.id, { onDelete: "set null" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export type User = typeof users.$inferSelect;
+export type JobPhoto = typeof jobPhotos.$inferSelect;
 export type Service = typeof services.$inferSelect;
 export type Job = typeof jobs.$inferSelect;
 export type Client = typeof clients.$inferSelect;

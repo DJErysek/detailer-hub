@@ -8,6 +8,8 @@ import { z } from "zod";
 import { requirePermission } from "../auth.js";
 import { db } from "../db/index.js";
 import { clients, JOB_STATUSES, jobItems, jobs, services, users, vehicles } from "../db/schema.js";
+import { deleteFiles } from "../storage.js";
+import { photoFilesOfJob } from "./photos.js";
 import { moneySchema } from "./services.js";
 
 const idParams = z.object({ id: z.uuid() });
@@ -199,8 +201,11 @@ export async function jobRoutes(app: FastifyInstance) {
 
   app.delete("/api/jobs/:id", { preHandler: requirePermission("jobs.delete") }, async (request, reply) => {
     const { id } = idParams.parse(request.params);
+    const files = await photoFilesOfJob(id);
+    // Photo rows disappear with the job (ON DELETE CASCADE); the files we remove ourselves.
     const [deleted] = await db.delete(jobs).where(eq(jobs.id, id)).returning({ id: jobs.id });
     if (!deleted) return reply.code(404).send({ error: "not_found" });
+    await deleteFiles(files);
     return reply.code(204).send();
   });
 }
