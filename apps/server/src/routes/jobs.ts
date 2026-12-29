@@ -7,7 +7,7 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { requirePermission } from "../auth.js";
 import { db } from "../db/index.js";
-import { clients, JOB_STATUSES, jobItems, jobs, services, users, vehicles } from "../db/schema.js";
+import { clients, JOB_STATUSES, jobEvents, jobItems, jobs, services, users, vehicles } from "../db/schema.js";
 import { publish } from "../live.js";
 import { deleteFiles } from "../storage.js";
 import { photoFilesOfJob } from "./photos.js";
@@ -87,7 +87,29 @@ async function loadJob(id: string) {
   const [row] = await selectJobs(eq(jobs.id, id));
   if (!row) return null;
   const items = await db.select().from(jobItems).where(eq(jobItems.jobId, id)).orderBy(asc(jobItems.position));
-  return { ...shape(row), items };
+  return { ...shape(row), items, history: await loadHistory(id) };
+}
+
+// Who created the job and who changed its status to what – oldest first.
+async function loadHistory(jobId: string) {
+  const rows = await db
+    .select({
+      id: jobEvents.id,
+      type: jobEvents.type,
+      status: jobEvents.status,
+      createdAt: jobEvents.createdAt,
+      firstName: users.firstName,
+      lastName: users.lastName,
+    })
+    .from(jobEvents)
+    .leftJoin(users, eq(jobEvents.userId, users.id))
+    .where(eq(jobEvents.jobId, jobId))
+    .orderBy(asc(jobEvents.createdAt));
+  return rows.map(({ firstName, lastName, ...event }) => ({
+    ...event,
+    // null when the account was deleted (or for very old entries)
+    user: firstName ? { firstName, lastName: lastName! } : null,
+  }));
 }
 
 // The assignee must be an existing, active account.
@@ -165,6 +187,7 @@ export async function jobRoutes(app: FastifyInstance) {
         .values({ ...body, createdBy: request.currentUser!.id })
         .returning({ id: jobs.id });
       await tx.insert(jobItems).values(rows.map((r) => ({ ...r, jobId: job.id })));
+      await tx.insert(jobEvents).values({ jobId: job.id, userId: request.currentUser!.id, type: "created" });
       return job.id;
     });
     publish({ type: "job", id });
@@ -197,8 +220,18 @@ export async function jobRoutes(app: FastifyInstance) {
   app.patch("/api/jobs/:id/status", { preHandler: requirePermission("jobs.edit") }, async (request, reply) => {
     const { id } = idParams.parse(request.params);
     const { status } = statusBody.parse(request.body);
-    const [job] = await db.update(jobs).set({ status, updatedAt: new Date() }).where(eq(jobs.id, id)).returning({ id: jobs.id });
-    if (!job) return reply.code(404).send({ error: "not_found" });
+    // The change and its history entry are saved together (or not at all).
+    const found = await db.transaction(async (tx) => {
+      // FOR UPDATE locks the row, so two people changing the status at the same
+      // moment are handled one after the other and both get a correct entry.
+      const [old] = await tx.select({ status: jobs.status }).from(jobs).where(eq(jobs.id, id)).for("update");
+      if (!old) return false;
+      if (old.status === status) return true; // nothing changed – nothing to record
+      await tx.update(jobs).set({ status, updatedAt: new Date() }).where(eq(jobs.id, id));
+      await tx.insert(jobEvents).values({ jobId: id, userId: request.currentUser!.id, type: "status", status });
+      return true;
+    });
+    if (!found) return reply.code(404).send({ error: "not_found" });
     publish({ type: "job", id });
     return loadJob(id);
   });

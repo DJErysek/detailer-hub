@@ -175,7 +175,17 @@
     "notifySmsHint": "Opens a text message with the wording filled in – just press Send.",
     "readySms": "Hello! Your car {{car}} is ready for pickup. Amount due: {{total}}. See you soon!",
     "cancel": "Cancel job",
-    "confirmCancel": "Cancel job #{{number}}? If it was a mistake, the status can be changed back later."
+    "confirmCancel": "Cancel job #{{number}}? If it was a mistake, the status can be changed back later.",
+    "missingAfter_one": "{{count}} comparison has no after photo yet. Take it before handing the car back.",
+    "missingAfter_other": "{{count}} comparisons have no after photo yet. Take them before handing the car back.",
+    "markReadyAnyway": "Mark ready anyway",
+    "goTakePhotos": "Go back and take photo",
+    "history": {
+      "title": "History",
+      "created": "Job created",
+      "statusChanged": "Status changed to",
+      "unknownUser": "Unknown person"
+    }
   },
   "photos": {
     "title": "Photos",

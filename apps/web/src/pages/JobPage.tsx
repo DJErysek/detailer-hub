@@ -12,6 +12,7 @@ import { JobPhotos } from "../components/JobPhotos";
 import { vehicleLabel } from "../components/VehicleForm";
 import { useFormat } from "../format";
 import { useLiveEvents } from "../live";
+import type { Photo } from "../photos";
 
 // The usual next step, offered as the big button.
 const NEXT_STATUS: Partial<Record<JobStatus, JobStatus>> = { new: "in_progress", in_progress: "done", done: "picked_up" };
@@ -46,13 +47,35 @@ export function JobPage() {
 
   const canEdit = can("jobs.edit");
   const next = NEXT_STATUS[job.status];
-  const setStatus = async (status: JobStatus) => setJob(await api<Job>(`/jobs/${job.id}/status`, { method: "PATCH", body: { status } }));
+  const saveStatus = async (status: JobStatus) => setJob(await api<Job>(`/jobs/${job.id}/status`, { method: "PATCH", body: { status } }));
+
+  // Before "ready for pickup": every "before" photo should have its "after" photo.
+  // If some are missing, ask – go back and take them, or mark it ready anyway.
+  async function setStatus(status: JobStatus) {
+    if (status === "done" && job!.status !== "done") {
+      const photos = await api<Photo[]>(`/jobs/${job!.id}/photos`);
+      const missing = photos.filter((b) => b.kind === "before" && !photos.some((a) => a.beforeId === b.id)).length;
+      if (missing > 0) {
+        const anyway = await dialog.confirm({
+          message: t("jobs.missingAfter", { count: missing }),
+          confirmLabel: t("jobs.markReadyAnyway"),
+          cancelLabel: t("jobs.goTakePhotos"),
+          danger: false,
+        });
+        if (!anyway) {
+          document.getElementById("photos")?.scrollIntoView({ behavior: "smooth" });
+          return;
+        }
+      }
+    }
+    await saveStatus(status);
+  }
 
   // Wrong car, client didn't come… Only open jobs can be cancelled.
   const canCancel = canEdit && (job.status === "new" || job.status === "in_progress" || job.status === "done");
   async function cancel() {
     if (!(await dialog.confirm({ message: t("jobs.confirmCancel", { number: job!.number }), confirmLabel: t("jobs.cancel") }))) return;
-    await setStatus("cancelled");
+    await saveStatus("cancelled");
   }
 
   async function remove() {
@@ -216,6 +239,36 @@ export function JobPage() {
       </section>
 
       <JobPhotos jobId={job.id} canUpload={can("photos.upload")} />
+
+      {/* History: who created the job and who changed its status – newest on top. */}
+      <section className="card space-y-4">
+        <h2 className="text-lg font-semibold">{t("jobs.history.title")}</h2>
+        <ol className="relative space-y-4 border-l border-border pl-5">
+          {[...job.history].reverse().map((event) => (
+            <li key={event.id} className="relative">
+              {/* A dot on the line; the newest one is highlighted. */}
+              <span
+                className={`absolute top-1.5 -left-[25px] size-2.5 rounded-full ring-4 ring-surface ${
+                  event === job.history[job.history.length - 1] ? "bg-accent" : "bg-slate-600"
+                }`}
+              />
+              <div className="flex flex-wrap items-center gap-2 text-sm">
+                {event.type === "created" ? (
+                  <span className="font-medium">{t("jobs.history.created")}</span>
+                ) : (
+                  <>
+                    <span className="font-medium">{t("jobs.history.statusChanged")}</span>
+                    <StatusBadge status={event.status!} />
+                  </>
+                )}
+              </div>
+              <p className="mt-0.5 text-xs text-muted">
+                {event.user ? `${event.user.firstName} ${event.user.lastName}` : t("jobs.history.unknownUser")} · {format.dateTime(event.createdAt)}
+              </p>
+            </li>
+          ))}
+        </ol>
+      </section>
     </div>
   );
 }

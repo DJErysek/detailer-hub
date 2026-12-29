@@ -101,6 +101,18 @@ export const jobPhotos = pgTable("job_photos", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+// History of a job: "created" and every status change, with who and when.
+export const jobEvents = pgTable("job_events", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  jobId: uuid("job_id")
+    .notNull()
+    .references(() => jobs.id, { onDelete: "cascade" }),
+  userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
+  type: text("type", { enum: ["created", "status"] }).notNull(),
+  status: text("status", { enum: JOB_STATUSES }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export type User = typeof users.$inferSelect;
 export type JobPhoto = typeof jobPhotos.$inferSelect;
 export type Service = typeof services.$inferSelect;

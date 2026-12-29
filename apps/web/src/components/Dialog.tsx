@@ -16,6 +16,8 @@ import { useTranslation } from "react-i18next";
 type ConfirmOptions = {
   message: string;
   confirmLabel: string;
+  // Text of the "no" button; "Go back" when not given.
+  cancelLabel?: string;
   // Red button for actions that delete or cancel something (the default).
   danger?: boolean;
 };
@@ -110,7 +112,7 @@ export function DialogProvider({ children }: { children: ReactNode }) {
                 <>
                   {/* autoFocus on "Back": pressing Enter by accident never deletes anything. */}
                   <button autoFocus className="btn-ghost py-2.5 text-base sm:text-sm" onClick={() => close(false)}>
-                    {t("dialog.back")}
+                    {request.cancelLabel ?? t("dialog.back")}
                   </button>
                   <button className={`btn ${danger ? "bg-red-500 text-white" : ""}`} onClick={() => close(true)}>
                     {request.confirmLabel}

@@ -64,7 +64,16 @@ export type JobSummary = {
   assignee: Person | null;
 };
 
-export type Job = JobSummary & { items: JobItem[] };
+// One line of a job's history: created, or status changed – by whom and when.
+export type JobEvent = {
+  id: string;
+  type: "created" | "status";
+  status: JobStatus | null;
+  createdAt: string;
+  user: { firstName: string; lastName: string } | null; // null: account deleted
+};
+
+export type Job = JobSummary & { items: JobItem[]; history: JobEvent[] };
 
 export type Role = {
   id: string;

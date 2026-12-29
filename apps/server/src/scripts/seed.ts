@@ -12,7 +12,7 @@ import { eq, inArray } from "drizzle-orm";
 import { ensureDefaultOwner, hashPassword, STARTER_PASSWORD } from "../auth.js";
 import { db, pool } from "../db/index.js";
 import { runMigrations } from "../db/migrate.js";
-import { clients, jobItems, jobs, roles, services, users, vehicles, type JobStatus } from "../db/schema.js";
+import { clients, jobEvents, jobItems, jobs, roles, services, users, vehicles, type JobStatus } from "../db/schema.js";
 
 // Prices in grosze: 25000 = 250,00 zł
 const SERVICES = [
@@ -150,6 +150,12 @@ try {
             return { jobId: job.id, serviceId: service.id, name: service.name, price: service.price, position };
           }),
         );
+        // History: created by the owner; jobs past "new" also get the status
+        // change, made by whoever does the job, at the scheduled time.
+        await tx.insert(jobEvents).values({ jobId: job.id, userId: owner?.id ?? null, type: "created", createdAt: at(Math.min(j.day, 0) - 2, 12) });
+        if (j.status !== "new") {
+          await tx.insert(jobEvents).values({ jobId: job.id, userId: userId(j.who) ?? owner?.id ?? null, type: "status", status: j.status, createdAt: when });
+        }
       }
     });
 

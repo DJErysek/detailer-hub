@@ -179,7 +179,19 @@
     "notifySmsHint": "Otworzy SMS-a z gotową treścią – wystarczy nacisnąć „Wyślij”.",
     "readySms": "Dzień dobry! Państwa samochód {{car}} jest gotowy do odbioru. Do zapłaty: {{total}}. Zapraszamy!",
     "cancel": "Anuluj zlecenie",
-    "confirmCancel": "Anulować zlecenie #{{number}}? W razie pomyłki status można potem zmienić z powrotem."
+    "confirmCancel": "Anulować zlecenie #{{number}}? W razie pomyłki status można potem zmienić z powrotem.",
+    "missingAfter_one": "{{count}} porównanie nie ma jeszcze zdjęcia po. Zrób je, zanim oddasz auto klientowi.",
+    "missingAfter_few": "{{count}} porównania nie mają jeszcze zdjęcia po. Zrób je, zanim oddasz auto klientowi.",
+    "missingAfter_many": "{{count}} porównań nie ma jeszcze zdjęcia po. Zrób je, zanim oddasz auto klientowi.",
+    "missingAfter_other": "{{count}} porównania nie mają jeszcze zdjęcia po. Zrób je, zanim oddasz auto klientowi.",
+    "markReadyAnyway": "Oznacz mimo to",
+    "goTakePhotos": "Wróć i zrób zdjęcie",
+    "history": {
+      "title": "Historia",
+      "created": "Utworzono zlecenie",
+      "statusChanged": "Zmiana statusu na",
+      "unknownUser": "Nieznana osoba"
+    }
   },
   "photos": {
     "title": "Zdjęcia",

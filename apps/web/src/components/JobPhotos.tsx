@@ -94,7 +94,8 @@ export function JobPhotos({ jobId, canUpload }: { jobId: string; canUpload: bool
   const busy = progress !== null;
 
   return (
-    <section className="card space-y-4">
+    // id="photos": the job page scrolls here when "after" photos are missing.
+    <section id="photos" className="card scroll-mt-4 space-y-4">
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="mr-auto text-lg font-semibold">
           {t("photos.title")} {pairs.length > 0 && <span className="text-sm font-normal text-muted">({pairs.length})</span>}
