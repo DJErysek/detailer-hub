@@ -136,15 +136,17 @@ export function JobPage() {
         )}
 
         {canEdit && (
-          <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">
+          // Phone: the button and the status picker one under the other, both full width.
+          // Wider screens: side by side, the picker on the right.
+          <div className="flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center">
             {next && (
-              <button className="btn" onClick={() => setStatus(next)}>
+              <button className="btn w-full sm:w-auto" onClick={() => setStatus(next)}>
                 {t(`jobs.moveTo.${next}`)}
               </button>
             )}
-            <label className="ml-auto flex items-center gap-2 text-sm text-muted">
+            <label className="flex items-center gap-2 text-sm text-muted sm:ml-auto">
               {t("jobs.statusLabel")}
-              <select className="field w-auto py-1.5" value={job.status} onChange={(e) => setStatus(e.target.value as JobStatus)}>
+              <select className="field flex-1 py-1.5 sm:w-auto sm:flex-none" value={job.status} onChange={(e) => setStatus(e.target.value as JobStatus)}>
                 {JOB_STATUSES.map((s) => (
                   <option key={s} value={s}>
                     {t(`jobs.status.${s}`)}
