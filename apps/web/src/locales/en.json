@@ -279,6 +279,21 @@
     "handedOver": "Handed over",
     "now": "now",
     "upcoming": "Upcoming jobs",
-    "nothingUpcoming": "You have no open jobs assigned."
+    "nothingUpcoming": "You have no open jobs assigned.",
+    "overTime": "Jobs over time",
+    "chartLabel": "Chart of jobs over time: created, open, finished and cancelled. Arrow keys step through the values; every number is also in the table under the chart.",
+    "series": {
+      "created": "Created",
+      "open": "Open",
+      "finished": "Finished",
+      "cancelled": "Cancelled"
+    },
+    "showTable": "Show the numbers as a table",
+    "when": "When",
+    "ranking": "Ranking: who closes jobs",
+    "rankingHint": "Jobs closed (car handed back) in the chosen period. Next to it: how many this person marked as ready.",
+    "rankingEmpty": "Nobody closed or marked a job as ready in this period.",
+    "rankingDone_one": "ready: {{count}}",
+    "rankingDone_other": "ready: {{count}}"
   }
 }

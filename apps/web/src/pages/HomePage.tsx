@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { api, JOB_STATUSES, type JobStatus, type JobSummary } from "../api";
 import { useAuth, useCan } from "../auth";
 import { JobList } from "../components/JobList";
+import { TrendChart, type TrendPoint, type TrendUnit } from "../components/TrendChart";
 import { useFormat } from "../format";
 import { useLiveEvents } from "../live";
 
@@ -43,9 +44,12 @@ const BAR_COLORS: Record<JobStatus, string> = {
 };
 
 // Loads `/api/dashboard/<what>` for the period and reloads it when any job changes.
-function useDashboard<T>(what: "summary" | "mine", range: Range) {
+// The time zone lets the server split the chart into this studio's own hours and days.
+const TIME_ZONE = encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone);
+
+function useDashboard<T>(what: "summary" | "mine" | "trend", range: Range) {
   const [data, setData] = useState<T | null>(null);
-  const load = useCallback(() => api<T>(`/dashboard/${what}?range=${range}`).then(setData), [what, range]);
+  const load = useCallback(() => api<T>(`/dashboard/${what}?range=${range}&tz=${TIME_ZONE}`).then(setData), [what, range]);
   useEffect(() => {
     load();
   }, [load]);
@@ -149,6 +153,8 @@ function OwnerSummary({ range }: { range: Range }) {
         <StatusBar byStatus={data.byStatus} />
       </section>
 
+      <Trend range={range} />
+
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">{t("dashboard.money")}</h2>
         <div className="grid gap-3 sm:grid-cols-3">
@@ -160,6 +166,61 @@ function OwnerSummary({ range }: { range: Range }) {
           />
           <Tile label={t("dashboard.createdValue")} value={format.money(data.createdValue)} hint={t("dashboard.createdValueHint")} />
           <Tile label={t("dashboard.average")} value={format.money(average)} hint={t("dashboard.averageHint")} />
+        </div>
+      </section>
+    </>
+  );
+}
+
+type TrendData = {
+  unit: TrendUnit;
+  points: TrendPoint[];
+  ranking: { userId: string; firstName: string; lastName: string; closed: number; markedDone: number }[];
+};
+
+// Jobs over time (chart) and who closes the most jobs (ranking).
+function Trend({ range }: { range: Range }) {
+  const { t } = useTranslation();
+  const data = useDashboard<TrendData>("trend", range);
+  if (!data) return null;
+  const best = Math.max(...data.ranking.map((r) => r.closed), 1);
+
+  return (
+    <>
+      <section className="space-y-3">
+        <h2 className="text-lg font-semibold">{t("dashboard.overTime")}</h2>
+        <div className="card p-4">
+          <TrendChart points={data.points} unit={data.unit} />
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-lg font-semibold">{t("dashboard.ranking")}</h2>
+        <div className="card p-4">
+          <p className="mb-3 text-xs text-muted">{t("dashboard.rankingHint")}</p>
+          {data.ranking.length === 0 ? (
+            <p className="text-sm text-muted">{t("dashboard.rankingEmpty")}</p>
+          ) : (
+            <ol className="space-y-3">
+              {data.ranking.map((r, i) => (
+                <li key={r.userId} className="grid grid-cols-[1.5rem_minmax(0,9rem)_1fr] items-center gap-3 text-sm sm:grid-cols-[1.5rem_12rem_1fr]">
+                  <span className="text-right text-muted tabular-nums">{i + 1}.</span>
+                  <span className="truncate font-medium">
+                    {r.firstName} {r.lastName}
+                  </span>
+                  <span className="flex min-w-0 items-center gap-2">
+                    {/* Bar length = jobs closed, compared with the best person */}
+                    <span
+                      className="h-2.5 shrink-0 rounded-r bg-[#338ced]"
+                      style={{ width: `calc(${(r.closed / best) * 100}% - 4.5rem)`, minWidth: r.closed ? 4 : 0 }}
+                    />
+                    <span className="font-semibold tabular-nums">{r.closed}</span>
+                    <span className="truncate text-xs text-muted">{t("dashboard.rankingDone", { count: r.markedDone })}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          )}
         </div>
       </section>
     </>

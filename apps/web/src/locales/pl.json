@@ -293,6 +293,23 @@
     "handedOver": "Wydane klientom",
     "now": "teraz",
     "upcoming": "Najbliższe zlecenia",
-    "nothingUpcoming": "Nie masz przypisanych otwartych zleceń."
+    "nothingUpcoming": "Nie masz przypisanych otwartych zleceń.",
+    "overTime": "Zlecenia w czasie",
+    "chartLabel": "Wykres zleceń w czasie: utworzone, otwarte, zakończone i anulowane. Strzałki pokazują kolejne wartości; wszystkie liczby są też w tabeli pod wykresem.",
+    "series": {
+      "created": "Utworzone",
+      "open": "Otwarte",
+      "finished": "Zakończone",
+      "cancelled": "Anulowane"
+    },
+    "showTable": "Pokaż liczby w tabeli",
+    "when": "Kiedy",
+    "ranking": "Ranking: kto zamyka zlecenia",
+    "rankingHint": "Liczba zleceń zamkniętych (auto wydane klientowi) w wybranym okresie. Obok: ile ta osoba oznaczyła jako gotowe.",
+    "rankingEmpty": "W tym okresie nikt nie zamknął ani nie oznaczył jako gotowe żadnego zlecenia.",
+    "rankingDone_one": "gotowe: {{count}}",
+    "rankingDone_few": "gotowe: {{count}}",
+    "rankingDone_many": "gotowe: {{count}}",
+    "rankingDone_other": "gotowe: {{count}}"
   }
 }
