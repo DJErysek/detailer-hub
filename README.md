@@ -1,6 +1,6 @@
 # Detailer Hub
 
-[![CI](https://github.com/DJErys1/detailer-hub/actions/workflows/ci.yml/badge.svg)](https://github.com/DJErys1/detailer-hub/actions/workflows/ci.yml)
+[![CI](https://github.com/DJErysek/detailer-hub/actions/workflows/ci.yml/badge.svg)](https://github.com/DJErysek/detailer-hub/actions/workflows/ci.yml)
 
 Open-source PWA for car detailing studios: clients, vehicles, jobs and before/after photos – on your phone, even in a garage with poor signal.
 
