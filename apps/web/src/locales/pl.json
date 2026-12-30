@@ -383,5 +383,11 @@
       "done": "Gotowy do odbioru",
       "picked_up": "Odebrany"
     }
+  },
+  "offline": {
+    "title": "Brak połączenia",
+    "text": "Aplikacja działa tylko z internetem, więc jest zablokowana, dopóki połączenie nie wróci. Sprawdź Wi-Fi albo dane komórkowe. Nic z tego, co zostało już wpisane, nie przepadnie.",
+    "retrying": "Próbuję połączyć ponownie…",
+    "tryNow": "Spróbuj teraz"
   }
 }

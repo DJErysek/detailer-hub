@@ -1,3 +1,4 @@
+import { reportNetworkError } from "./connection";
 // Small wrapper around fetch for talking to the backend.
 // The session cookie is sent automatically by the browser.
 
@@ -93,6 +94,19 @@ export const USERNAME_PATTERN = "[A-Za-z0-9._\\-]{3,32}";
 // Password given to new accounts and after a reset (must be changed at first login).
 export const STARTER_PASSWORD = "a1234567890";
 
+// The request got no answer – different from ApiError, where the server said no.
+export class NetworkError extends Error {
+  constructor(cause: unknown) {
+    super("network", { cause });
+  }
+}
+
+// Requests that got no answer are already handled by the offline screen –
+// don't also report them as unhandled errors in the console.
+window.addEventListener("unhandledrejection", (e) => {
+  if (e.reason instanceof NetworkError) e.preventDefault();
+});
+
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -110,12 +124,20 @@ export function setSessionLostHandler(handler: (() => void) | null) {
 }
 
 export async function api<T>(path: string, options: { method?: string; body?: unknown } = {}): Promise<T> {
-  const res = await fetch(`/api${path}`, {
-    method: options.method ?? "GET",
-    headers: options.body ? { "Content-Type": "application/json" } : undefined,
-    body: options.body ? JSON.stringify(options.body) : undefined,
-    credentials: "same-origin",
-  });
+  let res: Response;
+  try {
+    res = await fetch(`/api${path}`, {
+      method: options.method ?? "GET",
+      headers: options.body ? { "Content-Type": "application/json" } : undefined,
+      body: options.body ? JSON.stringify(options.body) : undefined,
+      credentials: "same-origin",
+    });
+  } catch (error) {
+    // No answer at all (no internet, server down) → the app gets blocked
+    // until the connection is back (connection.ts).
+    reportNetworkError();
+    throw new NetworkError(error);
+  }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     // The owner reset this user's password while they were using the app:

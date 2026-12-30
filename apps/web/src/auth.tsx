@@ -1,6 +1,6 @@
 // Keeps track of who is logged in and shares it with every page.
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { api, setSessionLostHandler, type SessionUser, type User } from "./api";
+import { api, NetworkError, setSessionLostHandler, type SessionUser, type User } from "./api";
 
 type AuthState = {
   user: SessionUser | null;
@@ -17,10 +17,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     setSessionLostHandler(() => setUser(null));
-    api<SessionUser>("/auth/me")
-      .then(setUser)
-      .catch(() => setUser(null))
-      .finally(() => setLoading(false));
+    // Who is logged in? Without a connection we don't know yet – then we keep
+    // asking (the app is blocked meanwhile) instead of showing the login screen.
+    let timer: ReturnType<typeof setTimeout>;
+    const check = () =>
+      api<SessionUser>("/auth/me")
+        .then((me) => {
+          setUser(me);
+          setLoading(false);
+        })
+        .catch((error) => {
+          if (error instanceof NetworkError) {
+            timer = setTimeout(check, 3000);
+            return;
+          }
+          setUser(null);
+          setLoading(false);
+        });
+    check();
+    return () => clearTimeout(timer);
   }, []);
 
   async function logout() {

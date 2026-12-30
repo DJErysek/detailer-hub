@@ -9,6 +9,7 @@
 // The connection is opened when the first page subscribes and closed when
 // the last one goes away.
 import { useEffect, useRef } from "react";
+import { onBackOnline, reportNetworkError } from "./connection";
 
 export type LiveEvent =
   | { type: "job"; id: string }
@@ -32,11 +33,17 @@ function connect() {
   source.onmessage = (message) => emit(JSON.parse(message.data) as LiveEvent);
   // On errors the browser reconnects by itself. If the server refused us
   // (e.g. logged out → 401) it gives up, which is what we want.
+  // A lost connection is also the quickest sign that we are offline.
+  source.onerror = () => reportNetworkError();
 }
 
 function emit(event: LiveEvent) {
   for (const listener of listeners) listener(event);
 }
+
+// The app was blocked without a connection and is back: changes made on other
+// devices meanwhile were missed, and requests may have failed – reload all.
+onBackOnline(() => emit({ type: "reconnected" }));
 
 function subscribe(listener: Listener) {
   listeners.add(listener);

@@ -367,5 +367,11 @@
       "done": "Ready for pickup",
       "picked_up": "Picked up"
     }
+  },
+  "offline": {
+    "title": "No connection",
+    "text": "The app works only online, so it is blocked until the connection is back. Check your Wi-Fi or mobile data. Nothing you have typed will be lost.",
+    "retrying": "Trying to reconnect…",
+    "tryNow": "Try now"
   }
 }
