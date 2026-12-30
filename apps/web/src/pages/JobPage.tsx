@@ -10,6 +10,7 @@ import { JobForm } from "../components/JobForm";
 import { JobIntake } from "../components/JobIntake";
 import { StatusBadge } from "../components/JobList";
 import { JobPhotos } from "../components/JobPhotos";
+import { ShareLink } from "../components/ShareLink";
 import { vehicleLabel } from "../components/VehicleForm";
 import { useFormat } from "../format";
 import { useLiveEvents } from "../live";
@@ -180,6 +181,8 @@ export function JobPage() {
             </label>
           </div>
         )}
+
+        <ShareLink job={job} canEdit={canEdit} onChange={load} />
       </section>
 
       <section className="card">

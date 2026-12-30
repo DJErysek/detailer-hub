@@ -329,5 +329,43 @@
     "requiredToSign": "* Mileage and fuel level are required before signing.",
     "mileageRequired": "Enter the mileage so the client can sign.",
     "fuelRequired": "Choose the fuel level so the client can sign."
+  },
+  "share": {
+    "title": "Link for the client",
+    "none": "The client can follow the car's status without logging in. Create a link and send it by text message.",
+    "create": "Create link for the client",
+    "hint": "Anyone with this link can see the car's status, the services and the signed protocol – send it only to the client.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "sendSms": "Send SMS",
+    "preview": "Preview",
+    "disable": "Turn off link",
+    "confirmDisable": "Turn off the link? The client will no longer see the status at this address. A new link will have a different address.",
+    "sms": "Hello! You can follow the status of your {{car}} here: {{link}}"
+  },
+  "public": {
+    "title": "Car status – Detailer Hub",
+    "yourCar": "Your car",
+    "readyBanner": "Your car is ready for pickup. See you soon!",
+    "cancelled": "This job has been cancelled. Please contact us if you have any questions.",
+    "scheduled": "Scheduled for: {{date}}",
+    "services": "Services",
+    "total": "Total",
+    "protocol": "Intake protocol",
+    "protocolHint": "The signed protocol with the condition of the car at intake.",
+    "downloadProtocol": "Download PDF",
+    "openProtocol": "Open",
+    "autoRefresh": "This page refreshes by itself.",
+    "current": "current step",
+    "notFoundTitle": "This link is not active",
+    "notFound": "The link has expired or is not valid. Please contact the studio.",
+    "error": "Couldn't load the status. Check your internet connection.",
+    "retry": "Try again",
+    "steps": {
+      "new": "Received at the studio",
+      "in_progress": "Work in progress",
+      "done": "Ready for pickup",
+      "picked_up": "Picked up"
+    }
   }
 }

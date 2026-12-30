@@ -345,5 +345,43 @@
     "requiredToSign": "* Przed podpisaniem trzeba podać przebieg i poziom paliwa.",
     "mileageRequired": "Podaj przebieg, żeby klient mógł podpisać.",
     "fuelRequired": "Wybierz poziom paliwa, żeby klient mógł podpisać."
+  },
+  "share": {
+    "title": "Link dla klienta",
+    "none": "Klient może śledzić status auta bez logowania. Utwórz link i wyślij go SMS-em.",
+    "create": "Utwórz link dla klienta",
+    "hint": "Każdy, kto ma ten link, zobaczy status auta, usługi i podpisany protokół – wysyłaj go tylko klientowi.",
+    "copy": "Kopiuj",
+    "copied": "Skopiowano",
+    "sendSms": "Wyślij SMS",
+    "preview": "Podgląd",
+    "disable": "Wyłącz link",
+    "confirmDisable": "Wyłączyć link? Klient nie zobaczy już statusu pod tym adresem. Nowy link będzie miał inny adres.",
+    "sms": "Dzień dobry! Status Państwa samochodu {{car}} można sprawdzać tutaj: {{link}}"
+  },
+  "public": {
+    "title": "Status samochodu – Detailer Hub",
+    "yourCar": "Państwa samochód",
+    "readyBanner": "Samochód jest gotowy do odbioru. Zapraszamy!",
+    "cancelled": "To zlecenie zostało anulowane. W razie pytań prosimy o kontakt.",
+    "scheduled": "Planowany termin: {{date}}",
+    "services": "Zakres usług",
+    "total": "Razem",
+    "protocol": "Protokół przyjęcia",
+    "protocolHint": "Podpisany protokół ze stanem samochodu przy przyjęciu.",
+    "downloadProtocol": "Pobierz PDF",
+    "openProtocol": "Otwórz",
+    "autoRefresh": "Strona odświeża się sama.",
+    "current": "obecny etap",
+    "notFoundTitle": "Link jest nieaktywny",
+    "notFound": "Ten link wygasł albo jest nieprawidłowy. Prosimy o kontakt z warsztatem.",
+    "error": "Nie udało się wczytać statusu. Sprawdź połączenie z internetem.",
+    "retry": "Spróbuj ponownie",
+    "steps": {
+      "new": "Przyjęty do warsztatu",
+      "in_progress": "W trakcie pracy",
+      "done": "Gotowy do odbioru",
+      "picked_up": "Odebrany"
+    }
   }
 }

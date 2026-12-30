@@ -7,11 +7,11 @@
 // after signing nothing can be changed – it can only be printed or saved as
 // a PDF. The database enforces this too (0009_lock_signed_intake.sql).
 import { and, asc, eq } from "drizzle-orm";
-import type { FastifyInstance } from "fastify";
+import type { FastifyInstance, FastifyReply } from "fastify";
 import { z } from "zod";
 import { requirePermission } from "../auth.js";
 import { db } from "../db/index.js";
-import { clients, jobIntakes, jobItems, jobPhotos, jobs, vehicles } from "../db/schema.js";
+import { clients, jobIntakes, jobItems, jobPhotos, jobs, users, vehicles } from "../db/schema.js";
 import { publish } from "../live.js";
 import { buildProtocol } from "../protocol.js";
 import { detectImageType, readFileBuffer } from "../storage.js";
@@ -32,7 +32,7 @@ const intakeBody = z.object({
 });
 // The signature comes as a PNG "data URL" from a <canvas>: data:image/png;base64,…
 const signatureBody = z.object({ image: z.string().startsWith("data:image/png;base64,").max(700_000) });
-const pdfQuery = z.object({
+export const pdfQuery = z.object({
   lang: z.enum(["pl", "en"]).default("pl"),
   tz: z.string().max(64).default("Europe/Warsaw"),
   download: z.enum(["0", "1"]).default("0"), // 1 = save as a file instead of opening
@@ -135,56 +135,74 @@ export async function intakeRoutes(app: FastifyInstance) {
   app.get("/api/jobs/:id/protocol.pdf", { preHandler: canView }, async (request, reply) => {
     const { id } = idParams.parse(request.params);
     const { lang, tz, download } = pdfQuery.parse(request.query);
-
-    const [job] = await db
-      .select({
-        createdAt: jobs.createdAt,
-        scheduledAt: jobs.scheduledAt,
-        notes: jobs.notes,
-        client: { name: clients.name, phone: clients.phone, email: clients.email },
-        vehicle: { make: vehicles.make, model: vehicles.model, plate: vehicles.plate, year: vehicles.year, color: vehicles.color },
-      })
-      .from(jobs)
-      .innerJoin(vehicles, eq(jobs.vehicleId, vehicles.id))
-      .innerJoin(clients, eq(vehicles.clientId, clients.id))
-      .where(eq(jobs.id, id));
-    if (!job) return reply.code(404).send({ error: "not_found" });
-
-    const [items, [intake], photoRows] = await Promise.all([
-      db
-        .select({ name: jobItems.name, price: jobItems.price })
-        .from(jobItems)
-        .where(eq(jobItems.jobId, id))
-        .orderBy(asc(jobItems.position)),
-      db.select().from(jobIntakes).where(eq(jobIntakes.jobId, id)),
-      db
-        .select({ thumbName: jobPhotos.thumbName })
-        .from(jobPhotos)
-        .where(and(eq(jobPhotos.jobId, id), eq(jobPhotos.kind, "before")))
-        .orderBy(asc(jobPhotos.createdAt))
-        .limit(MAX_PHOTOS),
-    ]);
-    // A missing file must not stop the protocol – that photo is just left out.
-    const photos: Buffer[] = [];
-    for (const file of await Promise.all(photoRows.map((p) => readFileBuffer(p.thumbName).catch(() => null)))) {
-      if (file && ["image/jpeg", "image/png"].includes(detectImageType(file)?.type ?? "")) photos.push(file);
-    }
-
     const me = request.currentUser!;
-    const pdf = await buildProtocol(
-      { ...job, items, intake: intake ?? null, photos, employee: `${me.firstName} ${me.lastName}` },
-      lang,
-      safeTimeZone(tz),
-    );
-    // No job number here either (the file goes to the client): plate + intake date,
-    // e.g. protokol-DW4792P-2026-12-29.pdf. Only safe characters in the name.
-    const day = new Intl.DateTimeFormat("sv-SE", { timeZone: safeTimeZone(tz) }).format(job.createdAt); // YYYY-MM-DD
-    const plate = (job.vehicle.plate ?? "").normalize("NFD").replace(/[^A-Za-z0-9]/g, "");
-    const fileName = [lang === "pl" ? "protokol" : "intake-protocol", plate, day].filter(Boolean).join("-") + ".pdf";
-    return reply
-      .type("application/pdf")
-      .header("Content-Disposition", `${download === "1" ? "attachment" : "inline"}; filename="${fileName}"`)
-      .header("Cache-Control", "private, no-store")
-      .send(pdf);
+    const result = await protocolPdf(id, lang, tz, `${me.firstName} ${me.lastName}`);
+    if (!result) return reply.code(404).send({ error: "not_found" });
+    return sendPdf(reply, result, download === "1");
   });
+}
+
+// Builds the protocol of a job. `employee` is the name under the employee's
+// signature line; null = the person who took the client's signature.
+// Also used by the client's status page (routes/share.ts).
+export async function protocolPdf(jobId: string, lang: "pl" | "en", tz: string, employee: string | null) {
+  const [job] = await db
+    .select({
+      createdAt: jobs.createdAt,
+      scheduledAt: jobs.scheduledAt,
+      notes: jobs.notes,
+      client: { name: clients.name, phone: clients.phone, email: clients.email },
+      vehicle: { make: vehicles.make, model: vehicles.model, plate: vehicles.plate, year: vehicles.year, color: vehicles.color },
+    })
+    .from(jobs)
+    .innerJoin(vehicles, eq(jobs.vehicleId, vehicles.id))
+    .innerJoin(clients, eq(vehicles.clientId, clients.id))
+    .where(eq(jobs.id, jobId));
+  if (!job) return null;
+
+  const [items, [intake], photoRows] = await Promise.all([
+    db
+      .select({ name: jobItems.name, price: jobItems.price })
+      .from(jobItems)
+      .where(eq(jobItems.jobId, jobId))
+      .orderBy(asc(jobItems.position)),
+    db
+      .select({ intake: jobIntakes, firstName: users.firstName, lastName: users.lastName })
+      .from(jobIntakes)
+      .leftJoin(users, eq(jobIntakes.updatedBy, users.id))
+      .where(eq(jobIntakes.jobId, jobId)),
+    db
+      .select({ thumbName: jobPhotos.thumbName })
+      .from(jobPhotos)
+      .where(and(eq(jobPhotos.jobId, jobId), eq(jobPhotos.kind, "before")))
+      .orderBy(asc(jobPhotos.createdAt))
+      .limit(MAX_PHOTOS),
+  ]);
+  // A missing file must not stop the protocol – that photo is just left out.
+  const photos: Buffer[] = [];
+  for (const file of await Promise.all(photoRows.map((p) => readFileBuffer(p.thumbName).catch(() => null)))) {
+    if (file && ["image/jpeg", "image/png"].includes(detectImageType(file)?.type ?? "")) photos.push(file);
+  }
+
+  const signer = intake?.firstName ? `${intake.firstName} ${intake.lastName}` : "";
+  const timeZone = safeTimeZone(tz);
+  const pdf = await buildProtocol(
+    { ...job, items, intake: intake?.intake ?? null, photos, employee: employee ?? signer },
+    lang,
+    timeZone,
+  );
+  // No job number in the name (the file goes to the client): plate + intake date,
+  // e.g. protokol-DW4792P-2026-12-29.pdf. Only safe characters in the name.
+  const day = new Intl.DateTimeFormat("sv-SE", { timeZone }).format(job.createdAt); // YYYY-MM-DD
+  const plate = (job.vehicle.plate ?? "").normalize("NFD").replace(/[^A-Za-z0-9]/g, "");
+  const fileName = [lang === "pl" ? "protokol" : "intake-protocol", plate, day].filter(Boolean).join("-") + ".pdf";
+  return { pdf, fileName };
+}
+
+export function sendPdf(reply: FastifyReply, { pdf, fileName }: { pdf: Buffer; fileName: string }, download: boolean) {
+  return reply
+    .type("application/pdf")
+    .header("Content-Disposition", `${download ? "attachment" : "inline"}; filename="${fileName}"`)
+    .header("Cache-Control", "private, no-store")
+    .send(pdf);
 }

@@ -71,6 +71,7 @@ export const jobs = pgTable("jobs", {
   createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
   scheduledAt: timestamp("scheduled_at", { withTimezone: true }),
   notes: text("notes"),
+  shareToken: text("share_token").unique(), // the client's status link, see routes/share.ts
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

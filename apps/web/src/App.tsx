@@ -13,6 +13,7 @@ import { JobPage } from "./pages/JobPage";
 import { JobsPage } from "./pages/JobsPage";
 import { LoginPage } from "./pages/LoginPage";
 import { NewJobPage } from "./pages/NewJobPage";
+import { PublicStatusPage } from "./pages/PublicStatusPage";
 import { RolesPage } from "./pages/RolesPage";
 import { ServicesPage } from "./pages/ServicesPage";
 import { TeamPage } from "./pages/TeamPage";
@@ -21,6 +22,10 @@ export function App() {
   const { t } = useTranslation();
   const { user, loading } = useAuth();
   const can = useCan();
+
+  // The client's status link works without logging in.
+  const shared = window.location.pathname.match(/^\/s\/([A-Za-z0-9_-]+)\/?$/);
+  if (shared) return <PublicStatusPage token={shared[1]} />;
 
   if (loading) {
     return <p className="p-8 text-muted">{t("common.loading")}</p>;

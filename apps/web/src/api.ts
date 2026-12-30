@@ -74,7 +74,11 @@ export type JobEvent = {
 };
 
 // history is null without the jobs.history permission.
-export type Job = JobSummary & { items: JobItem[]; history: JobEvent[] | null };
+export type Job = JobSummary & {
+  items: JobItem[];
+  history: JobEvent[] | null;
+  shareToken: string | null; // the client's status link, null = none
+};
 
 export type Role = {
   id: string;

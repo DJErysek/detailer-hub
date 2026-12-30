@@ -89,7 +89,8 @@ async function loadJob(id: string, request: FastifyRequest) {
   if (!row) return null;
   const items = await db.select().from(jobItems).where(eq(jobItems.jobId, id)).orderBy(asc(jobItems.position));
   const history = request.permissions!.includes("jobs.history") ? await loadHistory(id) : null;
-  return { ...shape(row), items, history };
+  const [{ shareToken }] = await db.select({ shareToken: jobs.shareToken }).from(jobs).where(eq(jobs.id, id));
+  return { ...shape(row), items, history, shareToken };
 }
 
 // Who created the job and who changed its status to what – oldest first.

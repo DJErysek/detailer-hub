@@ -16,6 +16,7 @@ import { jobRoutes } from "./routes/jobs.js";
 import { photoRoutes } from "./routes/photos.js";
 import { roleRoutes } from "./routes/roles.js";
 import { serviceRoutes } from "./routes/services.js";
+import { shareRoutes } from "./routes/share.js";
 import { userRoutes } from "./routes/users.js";
 import { ensureUploadDir } from "./storage.js";
 
@@ -54,6 +55,7 @@ await app.register(serviceRoutes);
 await app.register(jobRoutes);
 await app.register(photoRoutes);
 await app.register(intakeRoutes);
+await app.register(shareRoutes);
 await app.register(liveRoutes);
 await app.register(dashboardRoutes);
 
