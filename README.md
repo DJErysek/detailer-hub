@@ -14,9 +14,14 @@ Made for phones – the studio uses it next to the car.
 
 <table>
   <tr>
+    <td align="center"><img src="docs/screenshots/dashboard.jpg" width="240" alt="Dashboard with job counts and a chart"><br><sub>Dashboard: jobs over time</sub></td>
     <td align="center"><img src="docs/screenshots/jobs.jpg" width="240" alt="List of jobs with statuses"><br><sub>Jobs and their status</sub></td>
-    <td align="center"><img src="docs/screenshots/job.jpg" width="240" alt="Job details with services and total"><br><sub>A job: services, total, who and when</sub></td>
+    <td align="center"><img src="docs/screenshots/job.jpg" width="240" alt="Job details with SMS and pickup buttons"><br><sub>A job: one-tap SMS, status, client link</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/intake.jpg" width="240" alt="Signed vehicle intake protocol"><br><sub>Intake protocol signed on screen</sub></td>
     <td align="center"><img src="docs/screenshots/photos.jpg" width="240" alt="Before and after comparison slider"><br><sub>Before / after slider</sub></td>
+    <td align="center"><img src="docs/screenshots/status.jpg" width="240" alt="Public status page for the client"><br><sub>What the client sees via the link</sub></td>
   </tr>
   <tr>
     <td align="center"><img src="docs/screenshots/new-job.jpg" width="240" alt="Creating a job from the price list"><br><sub>New job from the price list</sub></td>
@@ -25,7 +30,7 @@ Made for phones – the studio uses it next to the car.
   </tr>
 </table>
 
-<sub>All people, phone numbers and plates in the screenshots are made up; the car pictures are drawn placeholders.</sub>
+<sub>All people, phone numbers and plates in the screenshots are made up; the car pictures and the signature are drawn placeholders.</sub>
 
 ## Features
 
