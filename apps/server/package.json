@@ -7,7 +7,8 @@
     "build": "tsc",
     "start": "node --env-file=.env dist/index.js",
     "reset-password": "tsx --env-file=.env src/scripts/reset-password.ts",
-    "seed": "tsx --env-file=.env src/scripts/seed.ts"
+    "seed": "tsx --env-file=.env src/scripts/seed.ts",
+    "test": "tsx --test --test-concurrency=1 test/*.test.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.6",

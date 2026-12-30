@@ -1,5 +1,7 @@
 # Detailer Hub
 
+[![CI](https://github.com/DJErys1/detailer-hub/actions/workflows/ci.yml/badge.svg)](https://github.com/DJErys1/detailer-hub/actions/workflows/ci.yml)
+
 Open-source PWA for car detailing studios: clients, vehicles, jobs and before/after photos – on your phone, even in a garage with poor signal.
 
 🇵🇱 *Darmowa aplikacja dla studiów detailingowych: klienci, auta, zlecenia i zdjęcia przed/po. Interfejs po polsku i angielsku.*
@@ -44,8 +46,9 @@ Made for phones – the studio uses it next to the car.
 - [x] Warning before "ready for pickup" when an "after" photo is missing; job history (who created it, who changed the status) behind its own permission
 - [x] Dashboard for the last 24 h / 7 / 14 / 30 days / year: jobs by status, revenue, average job value and jobs over 24 h past their date; employees see their own work
 - [x] Vehicle intake protocol: mileage, fuel level, damage, items left in the car and "before" photos, signed by the client with a finger on the screen (or on paper) – locked once signed, printable / downloadable as a PDF generated on the server (PDFKit)
-- [ ] Offline mode with background sync
-- [ ] Client status link
+- [x] Client status link: a private link (sent by SMS) where the client follows the progress step by step, sees the services and total and downloads the signed protocol – without an account, and without seeing anything meant only for the studio
+- [x] No connection = the app is blocked with a clear message until it is back (nothing typed is lost); data reloads by itself afterwards
+- [x] Automated API tests (login, permissions, the protocol lock, the client link) run on GitHub Actions for every change
 
 ## Tech stack
 
@@ -55,6 +58,7 @@ Made for phones – the studio uses it next to the car.
 | Backend | Node.js, Fastify, Drizzle ORM, Zod, PDFKit |
 | Database | PostgreSQL |
 | Dev tooling | Docker Compose, npm workspaces |
+| Tests | Node.js test runner, Fastify inject, GitHub Actions |
 
 ## Project structure
 
@@ -65,6 +69,7 @@ apps/
     src/routes/    API endpoints
     src/scripts/   terminal commands (password reset)
     src/permissions.ts  list of all permissions
+    test/          API tests (npm test)
     uploads/       uploaded photos (not in git)
   web/             React PWA
     src/locales/   translations (pl, en)
@@ -93,6 +98,16 @@ Open http://localhost:5173 and log in with the starter owner account:
 It is created automatically when the database has no accounts. Right after logging in you must enter your first and last name and choose your own login and password – until then the rest of the app is locked and the starter credentials stop working once you save.
 
 There is no public sign-up: accounts are created by the owner in **Team**. Every new account – and every account whose password the owner resets – gets the same starter password `a1234567890`; the user must choose their own password (typed twice) right after logging in.
+
+### Tests
+
+The API tests need the database from `npm run db:up` (the server itself does not have to run):
+
+```bash
+npm test
+```
+
+They use a separate database, `detailer_hub_test`, created automatically and wiped before every test file – your own data is never touched (the tests refuse to run on a database whose name does not end with `_test`). The same tests run on GitHub for every push.
 
 ### Demo data
 

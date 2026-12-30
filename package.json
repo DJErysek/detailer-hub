@@ -14,6 +14,7 @@
     "dev:web": "npm run dev --workspace apps/web",
     "build": "npm run build --workspaces",
     "reset-password": "npm run reset-password --workspace apps/server --",
-    "db:seed": "npm run seed --workspace apps/server"
+    "db:seed": "npm run seed --workspace apps/server",
+    "test": "npm run test --workspace apps/server"
   }
 }
