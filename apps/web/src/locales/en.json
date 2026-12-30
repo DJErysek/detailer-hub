@@ -259,7 +259,7 @@
     "closedHint": "of those created – car picked up",
     "cancelled": "Cancelled",
     "noJobs": "No jobs were created in this period.",
-    "money": "Money",
+    "money": "Finances",
     "revenue": "Revenue",
     "revenueHint_one": "{{count}} car picked up in this period",
     "revenueHint_other": "{{count}} cars picked up in this period",
@@ -325,6 +325,9 @@
     "savePdf": "Save PDF",
     "locked": "Protocol signed – it can no longer be changed. You can print it or save it as a PDF.",
     "confirmSign": "Once signed, the protocol can't be changed. Check with the client that everything is correct.",
-    "signLocks": "After the signature is confirmed, the protocol can no longer be changed."
+    "signLocks": "After the signature is confirmed, the protocol can no longer be changed.",
+    "requiredToSign": "* Mileage and fuel level are required before signing.",
+    "mileageRequired": "Enter the mileage so the client can sign.",
+    "fuelRequired": "Choose the fuel level so the client can sign."
   }
 }

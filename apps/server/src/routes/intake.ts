@@ -47,10 +47,6 @@ async function jobExists(id: string) {
   return Boolean(job);
 }
 
-async function isSigned(jobId: string) {
-  const [row] = await db.select({ signedAt: jobIntakes.signedAt }).from(jobIntakes).where(eq(jobIntakes.jobId, jobId));
-  return Boolean(row?.signedAt);
-}
 
 async function loadIntake(jobId: string) {
   const [row] = await db
@@ -110,7 +106,13 @@ export async function intakeRoutes(app: FastifyInstance) {
     if (!(await jobExists(id))) return reply.code(404).send({ error: "not_found" });
     const png = Buffer.from(image.slice("data:image/png;base64,".length), "base64");
     if (detectImageType(png)?.type !== "image/png") return reply.code(400).send({ error: "not_an_image" });
-    if (await isSigned(id)) return reply.code(409).send({ error: "protocol_signed" });
+    const [saved] = await db
+      .select({ signedAt: jobIntakes.signedAt, mileage: jobIntakes.mileage, fuel: jobIntakes.fuel })
+      .from(jobIntakes)
+      .where(eq(jobIntakes.jobId, id));
+    if (saved?.signedAt) return reply.code(409).send({ error: "protocol_signed" });
+    // The client can only sign a protocol with the mileage and fuel level filled in.
+    if (saved?.mileage == null || saved.fuel == null) return reply.code(400).send({ error: "intake_incomplete" });
 
     const values = { signature: png, signedAt: new Date(), updatedBy: request.currentUser!.id, updatedAt: new Date() };
     await db
@@ -136,7 +138,6 @@ export async function intakeRoutes(app: FastifyInstance) {
 
     const [job] = await db
       .select({
-        number: jobs.number,
         createdAt: jobs.createdAt,
         scheduledAt: jobs.scheduledAt,
         notes: jobs.notes,
@@ -175,7 +176,11 @@ export async function intakeRoutes(app: FastifyInstance) {
       lang,
       safeTimeZone(tz),
     );
-    const fileName = `${lang === "pl" ? "protokol" : "intake-protocol"}-${job.number}.pdf`;
+    // No job number here either (the file goes to the client): plate + intake date,
+    // e.g. protokol-DW4792P-2026-12-29.pdf. Only safe characters in the name.
+    const day = new Intl.DateTimeFormat("sv-SE", { timeZone: safeTimeZone(tz) }).format(job.createdAt); // YYYY-MM-DD
+    const plate = (job.vehicle.plate ?? "").normalize("NFD").replace(/[^A-Za-z0-9]/g, "");
+    const fileName = [lang === "pl" ? "protokol" : "intake-protocol", plate, day].filter(Boolean).join("-") + ".pdf";
     return reply
       .type("application/pdf")
       .header("Content-Disposition", `${download === "1" ? "attachment" : "inline"}; filename="${fileName}"`)

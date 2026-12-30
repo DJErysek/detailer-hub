@@ -43,6 +43,8 @@ export function JobIntake({ jobId, canEdit }: { jobId: string; canEdit: boolean 
   const [draft, setDraft] = useState<Draft | null>(null);
   const [saving, setSaving] = useState(false);
   const [signing, setSigning] = useState(false);
+  // Set after a try to sign with mileage or fuel missing – then those fields turn red.
+  const [showMissing, setShowMissing] = useState(false);
 
   const show = useCallback((data: Intake) => {
     setIntake(data);
@@ -67,6 +69,9 @@ export function JobIntake({ jobId, canEdit }: { jobId: string; canEdit: boolean 
   const dirty = !sameDraft(draft, toDraft(intake));
   const mileage = draft.mileage.replace(/\s/g, "");
   const mileageOk = mileage === "" || (/^\d{1,7}$/.test(mileage));
+  // Mileage and fuel level are required before the client can sign.
+  const missingMileage = showMissing && mileage === "";
+  const missingFuel = showMissing && draft.fuel === null;
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const pdfUrl = `/api/jobs/${jobId}/protocol.pdf?lang=${i18n.language.startsWith("en") ? "en" : "pl"}&tz=${encodeURIComponent(timeZone)}`;
   const locked = Boolean(intake.signedAt);
@@ -118,6 +123,11 @@ export function JobIntake({ jobId, canEdit }: { jobId: string; canEdit: boolean 
   // The client signs what is saved – so unsaved changes are saved first.
   // Signing locks the protocol, so we ask once more.
   async function startSigning() {
+    if (mileage === "" || draft!.fuel === null) {
+      setShowMissing(true);
+      document.getElementById(`intake-${mileage === "" ? "mileage" : "fuel"}-${jobId}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
     const ok = await dialog.confirm({
       message: t("intake.confirmSign"),
       confirmLabel: t("intake.signOnScreen"),
@@ -172,10 +182,14 @@ export function JobIntake({ jobId, canEdit }: { jobId: string; canEdit: boolean 
         <div className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block space-y-1.5">
-              <span className="text-sm text-muted">{t("intake.mileage")}</span>
+              <span className="text-sm text-muted">
+                {t("intake.mileage")} <span className="text-red-400" title={t("intake.requiredToSign")}>*</span>
+              </span>
               <div className="relative">
                 <input
-                  className={`field pr-12 ${mileageOk ? "" : "border-red-500"}`}
+                  id={`intake-mileage-${jobId}`}
+                  aria-invalid={!mileageOk || missingMileage}
+                  className={`field pr-12 ${mileageOk && !missingMileage ? "" : "border-red-500"}`}
                   inputMode="numeric"
                   placeholder="0"
                   value={draft.mileage}
@@ -183,11 +197,19 @@ export function JobIntake({ jobId, canEdit }: { jobId: string; canEdit: boolean 
                 />
                 <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-sm text-muted">km</span>
               </div>
+              {missingMileage && <span className="block text-sm text-red-400">{t("intake.mileageRequired")}</span>}
             </label>
-            <div className="space-y-1.5">
-              <span className="text-sm text-muted">{t("intake.fuel")}</span>
+            <div className="space-y-1.5" id={`intake-fuel-${jobId}`}>
+              <span className="text-sm text-muted">
+                {t("intake.fuel")} <span className="text-red-400" title={t("intake.requiredToSign")}>*</span>
+              </span>
               {/* Tapping the chosen level again clears it. */}
-              <div className="grid grid-cols-5 gap-1.5" role="radiogroup" aria-label={t("intake.fuel")}>
+              <div
+                className={`grid grid-cols-5 gap-1.5 rounded-lg ${missingFuel ? "outline outline-offset-2 outline-red-500" : ""}`}
+                role="radiogroup"
+                aria-label={t("intake.fuel")}
+                aria-invalid={missingFuel}
+              >
                 {FUEL_LEVELS.map((level) => {
                   const active = draft.fuel !== null && level <= draft.fuel;
                   return (
@@ -206,6 +228,7 @@ export function JobIntake({ jobId, canEdit }: { jobId: string; canEdit: boolean 
                   );
                 })}
               </div>
+              {missingFuel && <span className="block text-sm text-red-400">{t("intake.fuelRequired")}</span>}
             </div>
           </div>
           <label className="block space-y-1.5">
@@ -265,6 +288,7 @@ export function JobIntake({ jobId, canEdit }: { jobId: string; canEdit: boolean 
         ) : (
           <>
             <p className="text-sm text-muted">{t("intake.notSigned")}</p>
+            {canEdit && <p className="text-sm text-muted">{t("intake.requiredToSign")}</p>}
             {canEdit && (
               <button className="btn w-full sm:w-auto" disabled={saving || !mileageOk} onClick={startSigning}>
                 {t("intake.signOnScreen")}

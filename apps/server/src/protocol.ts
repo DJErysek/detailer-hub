@@ -13,7 +13,6 @@ const FONT_BOLD = require.resolve("dejavu-fonts-ttf/ttf/DejaVuSans-Bold.ttf");
 export type ProtocolLang = "pl" | "en";
 
 export type ProtocolData = {
-  number: number;
   createdAt: Date;
   scheduledAt: Date | null;
   notes: string | null;
@@ -35,7 +34,6 @@ export type ProtocolData = {
 const TEXT = {
   pl: {
     title: "Protokół przyjęcia pojazdu",
-    job: "Zlecenie",
     intakeDate: "Data przyjęcia",
     scheduled: "Planowany termin",
     client: "Klient",
@@ -68,7 +66,6 @@ const TEXT = {
   },
   en: {
     title: "Vehicle intake protocol",
-    job: "Job",
     intakeDate: "Intake date",
     scheduled: "Scheduled for",
     client: "Client",
@@ -118,7 +115,7 @@ export function buildProtocol(data: ProtocolData, lang: ProtocolLang, timeZone: 
     size: "A4",
     margin: MARGIN,
     bufferPages: true, // needed to write "Page 1 of N" at the end
-    info: { Title: `${t.title} #${data.number}`, Creator: "Detailer Hub" },
+    info: { Title: [t.title, data.vehicle.plate].filter(Boolean).join(" – "), Creator: "Detailer Hub" },
   });
   doc.registerFont("regular", FONT);
   doc.registerFont("bold", FONT_BOLD);
@@ -153,12 +150,16 @@ export function buildProtocol(data: ProtocolData, lang: ProtocolLang, timeZone: 
   };
 
   // ── Header ────────────────────────────────────────────────────────────
+  // The protocol goes to the client, so it shows no internal job number –
+  // the car's plate on the right identifies it instead.
   doc.font("bold").fontSize(20).fillColor(INK).text(t.title, left, MARGIN, { width: width - 140 });
-  doc
-    .font("bold")
-    .fontSize(14)
-    .fillColor(ACCENT)
-    .text(`${t.job} #${data.number}`, left + width - 140, MARGIN + 3, { width: 140, align: "right" });
+  if (data.vehicle.plate) {
+    doc
+      .font("bold")
+      .fontSize(14)
+      .fillColor(ACCENT)
+      .text(data.vehicle.plate, left + width - 140, MARGIN + 3, { width: 140, align: "right" });
+  }
   doc.y = Math.max(doc.y, MARGIN + 30);
   doc.font("regular").fontSize(10).fillColor(MUTED).text(`${t.intakeDate}: ${dateTime(data.createdAt)}`, left, doc.y + 4);
   if (data.scheduledAt) doc.text(`${t.scheduled}: ${dateTime(data.scheduledAt)}`);
@@ -316,7 +317,7 @@ export function buildProtocol(data: ProtocolData, lang: ProtocolLang, timeZone: 
     // Writing below the bottom margin would make PDFKit add a page – lower it for the footer.
     doc.page.margins.bottom = 0;
     doc.font("regular").fontSize(8).fillColor(MUTED);
-    doc.text(`${t.title} #${data.number} · ${generated}`, left, y, { width, lineBreak: false });
+    doc.text(`${t.title} · ${generated}`, left, y, { width, lineBreak: false });
     doc.text(t.page(i + 1, range.count), left, y, { width, align: "right", lineBreak: false });
   }
 

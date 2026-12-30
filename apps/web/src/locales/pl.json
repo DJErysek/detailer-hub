@@ -267,7 +267,7 @@
     "closedHint": "z utworzonych – auto odebrane",
     "cancelled": "Anulowane",
     "noJobs": "W tym okresie nie utworzono żadnych zleceń.",
-    "money": "Pieniądze",
+    "money": "Finanse",
     "revenue": "Przychód",
     "revenueHint_one": "{{count}} auto odebrane w tym okresie",
     "revenueHint_few": "{{count}} auta odebrane w tym okresie",
@@ -341,6 +341,9 @@
     "savePdf": "Zapisz PDF",
     "locked": "Protokół podpisany – nie można go już zmienić. Możesz go wydrukować albo zapisać jako PDF.",
     "confirmSign": "Po podpisaniu protokołu nie będzie można go zmienić. Sprawdź z klientem, czy wszystko się zgadza.",
-    "signLocks": "Po zatwierdzeniu podpisu protokołu nie da się już zmienić."
+    "signLocks": "Po zatwierdzeniu podpisu protokołu nie da się już zmienić.",
+    "requiredToSign": "* Przed podpisaniem trzeba podać przebieg i poziom paliwa.",
+    "mileageRequired": "Podaj przebieg, żeby klient mógł podpisać.",
+    "fuelRequired": "Wybierz poziom paliwa, żeby klient mógł podpisać."
   }
 }
