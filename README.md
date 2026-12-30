@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/DJErysek/detailer-hub/actions/workflows/ci.yml/badge.svg)](https://github.com/DJErysek/detailer-hub/actions/workflows/ci.yml)
 
-Open-source PWA for car detailing studios: clients, vehicles, jobs and before/after photos – on your phone, even in a garage with poor signal.
+Open-source PWA for car detailing studios: clients, vehicles, jobs and before/after photos – made for the phone, right next to the car.
 
 🇵🇱 *Darmowa aplikacja dla studiów detailingowych: klienci, auta, zlecenia i zdjęcia przed/po. Interfejs po polsku i angielsku.*
 
@@ -53,6 +53,8 @@ Made for phones – the studio uses it next to the car.
 - [x] Vehicle intake protocol: mileage, fuel level, damage, items left in the car and "before" photos, signed by the client with a finger on the screen (or on paper) – locked once signed, printable / downloadable as a PDF generated on the server (PDFKit)
 - [x] Client status link: a private link (sent by SMS) where the client follows the progress step by step, sees the services and total and downloads the signed protocol – without an account, and without seeing anything meant only for the studio
 - [x] No connection = the app is blocked with a clear message until it is back (nothing typed is lost); data reloads by itself afterwards
+- [x] Login protection: at most 10 attempts per 15 minutes for one login from one address
+- [x] Public demo with one-click logins (owner / shift lead / employee), rebuilt from made-up data at every start
 - [x] Automated API tests (login, permissions, the protocol lock, the client link) run on GitHub Actions for every change
 
 ## Tech stack
@@ -64,6 +66,7 @@ Made for phones – the studio uses it next to the car.
 | Database | PostgreSQL |
 | Dev tooling | Docker Compose, npm workspaces |
 | Tests | Node.js test runner, Fastify inject, GitHub Actions |
+| Demo hosting | Render (app), Neon (PostgreSQL) – both free plans |
 
 ## Project structure
 
@@ -123,6 +126,19 @@ npm run db:seed
 ```
 
 It adds a made-up studio: a price list of 10 services, 3 employees (`kwojcik` – shift lead, `pzielinski` and `mkowalczyk` – employees, all with the starter password), 8 clients with 14 cars and 15 jobs in every status, dated around today. It only **adds** data – existing accounts, clients and jobs are never touched – and running it again does nothing. All names, phone numbers, e-mails and plates are invented.
+
+## Public demo
+
+The demo runs the same code with `DEMO_MODE=1` (see [`render.yaml`](render.yaml) and [`apps/server/src/demo.ts`](apps/server/src/demo.ts)):
+
+- the login screen offers one-click logins instead of a password,
+- every start rebuilds the database from the made-up studio (with photos, a signed protocol and a client link), and so does a timer once a day,
+- accounts, roles and passwords are read-only, so no visitor can lock the others out,
+- it refuses to start on a database that has accounts it did not create – turning the demo on by mistake cannot wipe a real studio.
+
+On the free plan the app sleeps after 15 minutes without visitors; the first visit after that takes about a minute.
+
+To run your own: create a free PostgreSQL database on [Neon](https://neon.tech), then on [Render](https://render.com) choose **New → Blueprint**, pick this repository and paste the Neon connection string as `DATABASE_URL`.
 
 ## Photos and backups
 

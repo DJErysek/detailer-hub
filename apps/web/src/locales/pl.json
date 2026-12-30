@@ -19,7 +19,8 @@
   "login": {
     "title": "Zaloguj się",
     "submit": "Zaloguj",
-    "invalid": "Nieprawidłowy login lub hasło."
+    "invalid": "Nieprawidłowy login lub hasło.",
+    "tooMany": "Za dużo prób logowania. Odczekaj 15 minut i spróbuj ponownie."
   },
   "profile": {
     "title": "Uzupełnij swoje dane",
@@ -389,5 +390,21 @@
     "text": "Aplikacja działa tylko z internetem, więc jest zablokowana, dopóki połączenie nie wróci. Sprawdź Wi-Fi albo dane komórkowe. Nic z tego, co zostało już wpisane, nie przepadnie.",
     "retrying": "Próbuję połączyć ponownie…",
     "tryNow": "Spróbuj teraz"
+  },
+  "demo": {
+    "title": "Wypróbuj demo",
+    "intro": "Wymyślone studio detailingowe z przykładowymi klientami i zleceniami. Wybierz, kim chcesz być:",
+    "as": {
+      "owner": "Właściciel",
+      "lead": "Kierownik zmiany",
+      "employee": "Pracownik"
+    },
+    "hint": {
+      "owner": "Wszystko: pulpit z finansami, zespół, role, cennik",
+      "lead": "Klienci, zlecenia, zdjęcia i historia – bez finansów",
+      "employee": "Tylko to, co potrzebne przy aucie"
+    },
+    "banner": "To wersja demo: dane są wymyślone, a zmiany znikają przy kolejnym uruchomieniu.",
+    "readonly": "W wersji demo nie można zmieniać kont, ról ani haseł – żeby nikt nie zablokował demo innym. W prawdziwej aplikacji właściciel robi to w zakładkach Zespół i Role."
   }
 }

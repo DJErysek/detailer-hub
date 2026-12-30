@@ -19,7 +19,8 @@
   "login": {
     "title": "Log in",
     "submit": "Log in",
-    "invalid": "Wrong login or password."
+    "invalid": "Wrong login or password.",
+    "tooMany": "Too many login attempts. Wait 15 minutes and try again."
   },
   "profile": {
     "title": "Complete your profile",
@@ -373,5 +374,21 @@
     "text": "The app works only online, so it is blocked until the connection is back. Check your Wi-Fi or mobile data. Nothing you have typed will be lost.",
     "retrying": "Trying to reconnect…",
     "tryNow": "Try now"
+  },
+  "demo": {
+    "title": "Try the demo",
+    "intro": "A made-up detailing studio with sample clients and jobs. Choose who you want to be:",
+    "as": {
+      "owner": "Owner",
+      "lead": "Shift lead",
+      "employee": "Employee"
+    },
+    "hint": {
+      "owner": "Everything: dashboard with finances, team, roles, price list",
+      "lead": "Clients, jobs, photos and history – no finances",
+      "employee": "Only what is needed at the car"
+    },
+    "banner": "This is a demo: the data is made up and changes disappear at the next restart.",
+    "readonly": "In the demo, accounts, roles and passwords cannot be changed – so nobody can lock the demo for others. In the real app the owner does this in Team and Roles."
   }
 }

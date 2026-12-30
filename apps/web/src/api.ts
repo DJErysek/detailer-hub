@@ -147,6 +147,8 @@ export async function api<T>(path: string, options: { method?: string; body?: un
     }
     // Session gone: show the login screen. The page that asked is about to
     // disappear, so its request just never finishes instead of failing loudly.
+    // Public demo: accounts, roles and passwords cannot be changed (DemoNotice explains why).
+    if (data.error === "demo_readonly") window.dispatchEvent(new Event("demo-readonly"));
     if (data.error === "unauthorized" && path !== "/auth/me" && onSessionLost) {
       onSessionLost();
       return new Promise<T>(() => {});

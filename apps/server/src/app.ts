@@ -4,9 +4,13 @@
 import fastifyCookie from "@fastify/cookie";
 import fastifyJwt from "@fastify/jwt";
 import fastifyMultipart from "@fastify/multipart";
+import fastifyRateLimit from "@fastify/rate-limit";
+import fastifyStatic from "@fastify/static";
+import path from "node:path";
 import Fastify, { type FastifyServerOptions } from "fastify";
 import { ZodError } from "zod";
 import { SESSION_COOKIE } from "./auth.js";
+import { DEMO_SHARE_TOKEN, demoRoutes } from "./demo.js";
 import { env } from "./env.js";
 import { liveRoutes } from "./live.js";
 import { dashboardRoutes } from "./routes/dashboard.js";
@@ -21,9 +25,14 @@ import { shareRoutes } from "./routes/share.js";
 import { userRoutes } from "./routes/users.js";
 
 export async function buildApp({ logger = true }: { logger?: FastifyServerOptions["logger"] } = {}) {
-  const app = Fastify({ logger });
+  const app = Fastify({ logger, trustProxy: env.trustProxy });
 
   await app.register(fastifyCookie);
+  // Limits are set per route (login, demo login), not for everything.
+  await app.register(fastifyRateLimit, {
+    global: false,
+    errorResponseBuilder: (_request, context) => ({ statusCode: 429, code: "too_many_attempts", message: context.after }),
+  });
   await app.register(fastifyJwt, {
     secret: env.jwtSecret,
     cookie: { cookieName: SESSION_COOKIE, signed: false },
@@ -48,6 +57,9 @@ export async function buildApp({ logger = true }: { logger?: FastifyServerOption
   });
 
   app.get("/api/health", async () => ({ ok: true }));
+  // What the web app needs to know before anyone logs in.
+  app.get("/api/config", async () => ({ demo: env.demoMode, demoShareToken: env.demoMode ? DEMO_SHARE_TOKEN : null }));
+  if (env.demoMode) await demoRoutes(app);
   await app.register(authRoutes);
   await app.register(userRoutes);
   await app.register(roleRoutes);
@@ -59,6 +71,20 @@ export async function buildApp({ logger = true }: { logger?: FastifyServerOption
   await app.register(shareRoutes);
   await app.register(liveRoutes);
   await app.register(dashboardRoutes);
+
+  // Production: the server also serves the built web app. Any address that
+  // is not a file or an API route gets index.html, and the app's own router
+  // shows the right screen (e.g. /jobs/123 opened from a bookmark).
+  if (env.webDir) {
+    const root = path.resolve(env.webDir);
+    await app.register(fastifyStatic, { root, wildcard: false });
+    app.setNotFoundHandler((request, reply) => {
+      if (request.method !== "GET" || request.url.startsWith("/api/")) {
+        return reply.code(404).send({ error: "not_found" });
+      }
+      return reply.sendFile("index.html", { maxAge: 0 });
+    });
+  }
 
   return app;
 }

@@ -3,7 +3,7 @@
 // sent by the browser – so nobody can write outside the upload folder.
 import { randomUUID } from "node:crypto";
 import { createReadStream } from "node:fs";
-import { readFile as readWhole, mkdir, rm, writeFile } from "node:fs/promises";
+import { readFile as readWhole, mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { env } from "./env.js";
 
@@ -41,6 +41,11 @@ export function readFile(name: string) {
 export function readFileBuffer(name: string) {
   if (!SAFE_NAME.test(name)) throw new Error("unsafe file name");
   return readWhole(path.join(root, name));
+}
+
+// Every photo at once – used by the demo when it starts over.
+export async function clearUploads() {
+  await deleteFiles(await readdir(root));
 }
 
 export async function deleteFiles(names: string[]) {

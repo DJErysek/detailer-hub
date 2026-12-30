@@ -9,6 +9,7 @@ import { useLayoutEffect, useRef, type MouseEvent, type ReactNode } from "react"
 import { useTranslation } from "react-i18next";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { useAuth, useCan } from "../auth";
+import { DemoNotice } from "./DemoNotice";
 import { animateChange } from "../viewTransition";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 
@@ -108,6 +109,7 @@ export function AppLayout() {
           </div>
         </div>
       </header>
+      <DemoNotice />
 
       {/* pb-28 on phones: the last bit of a page must not hide behind the bottom bar. */}
       <main className="mx-auto max-w-5xl px-4 pt-8 pb-28 md:pb-8">

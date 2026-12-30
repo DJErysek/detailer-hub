@@ -38,6 +38,17 @@ describe("login", () => {
     assert.equal(cookie.httpOnly, true);
   });
 
+  it("stops guessing passwords after 10 tries", async () => {
+    for (let i = 0; i < 10; i++) {
+      assert.equal((await login("guess-me", `password-${i}`)).res.statusCode, 401);
+    }
+    const blocked = await login("guess-me", "password-10");
+    assert.equal(blocked.res.statusCode, 429);
+    assert.equal(blocked.res.json().error, "too_many_attempts");
+    // Other logins are not blocked by it.
+    assert.equal((await login("someone-else", "x")).res.statusCode, 401);
+  });
+
   it("refuses requests without a session", async () => {
     const res = await app.inject({ method: "GET", url: "/api/jobs" });
     assert.equal(res.statusCode, 401);

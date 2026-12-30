@@ -16,4 +16,14 @@ export const env = {
   // Folder for uploaded photos (relative to apps/server, or an absolute path).
   uploadDir: process.env.UPLOAD_DIR ?? "uploads",
   isProduction: process.env.NODE_ENV === "production",
+  // Public demo: one-click logins, accounts and roles read-only, and the
+  // database rebuilt from the demo data at every start (see demo.ts).
+  // NEVER turn this on for a real studio – it wipes the database.
+  demoMode: process.env.DEMO_MODE === "1",
+  // Folder with the built web app (apps/web/dist). When set, the server
+  // serves the app itself, so one service is enough in production.
+  webDir: process.env.WEB_DIR || null,
+  // Behind a hosting proxy (Render etc.) the real client IP is in the
+  // X-Forwarded-For header. Only trust it there: elsewhere it can be faked.
+  trustProxy: process.env.TRUST_PROXY === "1",
 };

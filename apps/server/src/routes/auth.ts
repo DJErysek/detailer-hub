@@ -2,7 +2,7 @@
 // and replacing the starter password.
 // There is no public sign-up: only the owner creates accounts (see users.ts).
 import { and, eq, ne } from "drizzle-orm";
-import type { FastifyInstance } from "fastify";
+import type { FastifyInstance, FastifyRequest } from "fastify";
 import { z } from "zod";
 import {
   endSession,
@@ -35,7 +35,21 @@ const completeProfileBody = z.object({
 const DUMMY_HASH = await hashPassword("not-a-real-password");
 
 export async function authRoutes(app: FastifyInstance) {
-  app.post("/api/auth/login", async (request, reply) => {
+  // At most 10 tries per 15 minutes for one login from one address, so
+  // passwords cannot be guessed by trying thousands of them.
+  const loginLimit = {
+    rateLimit: {
+      max: 10,
+      timeWindow: "15 minutes",
+      hook: "preHandler" as const, // after the body is read, so the login is known
+      keyGenerator: (request: FastifyRequest) => {
+        const username = (request.body as { username?: unknown } | undefined)?.username;
+        return `${request.ip}:${typeof username === "string" ? username.trim().toLowerCase() : ""}`;
+      },
+    },
+  };
+
+  app.post("/api/auth/login", { config: loginLimit }, async (request, reply) => {
     const body = loginBody.parse(request.body);
     const [user] = await db.select().from(users).where(eq(users.username, body.username));
     const ok = await verifyPassword(body.password, user?.passwordHash ?? DUMMY_HASH);
