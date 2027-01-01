@@ -6,6 +6,8 @@ Open-source PWA for car detailing studios: clients, vehicles, jobs and before/af
 
 🇵🇱 *Darmowa aplikacja dla studiów detailingowych: klienci, auta, zlecenia i zdjęcia przed/po. Interfejs po polsku i angielsku.*
 
+**▶ Live demo: [detailer-hub-demo.onrender.com](https://detailer-hub-demo.onrender.com)** – log in with one click as the owner, a shift lead or an employee. Made-up data, rebuilt every day; the first visit can take about a minute while the free server wakes up.
+
 > 🚧 Work in progress – see the roadmap below.
 
 ## Screenshots
@@ -129,7 +131,7 @@ It adds a made-up studio: a price list of 10 services, 3 employees (`kwojcik` �
 
 ## Public demo
 
-The demo runs the same code with `DEMO_MODE=1` (see [`render.yaml`](render.yaml) and [`apps/server/src/demo.ts`](apps/server/src/demo.ts)):
+Try it at **https://detailer-hub-demo.onrender.com**. The demo runs the same code with `DEMO_MODE=1` (see [`render.yaml`](render.yaml) and [`apps/server/src/demo.ts`](apps/server/src/demo.ts)):
 
 - the login screen offers one-click logins instead of a password,
 - every start rebuilds the database from the made-up studio (with photos, a signed protocol and a client link), and so does a timer once a day,
