@@ -3,6 +3,10 @@ node_modules/
 dist/
 coverage/
 
+# End-to-end test output (npm run test:e2e)
+test-results/
+playwright-report/
+
 # Secrets – never commit these. Copy .env.example to .env instead.
 .env
 .env.*

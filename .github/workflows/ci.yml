@@ -1,5 +1,6 @@
-# Runs on every push and pull request: checks the types, builds the app
-# and runs the API tests against a throwaway PostgreSQL database.
+# Runs on every push and pull request: checks the types, builds the app,
+# runs the API tests and the end-to-end tests (a real browser clicking
+# through the built app), each against a throwaway PostgreSQL database.
 name: CI
 
 on:
@@ -47,3 +48,47 @@ jobs:
         run: npm test
         env:
           DATABASE_URL: postgres://detailer:detailer@localhost:5432/detailer_hub_test
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: detailer
+          POSTGRES_PASSWORD: detailer
+          POSTGRES_DB: detailer_hub_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U detailer"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Install the browser
+        run: npx playwright install --with-deps chromium
+      - name: Build
+        run: npm run build
+      - name: End-to-end tests
+        run: npm run test:e2e
+        env:
+          E2E_DATABASE_URL: postgres://detailer:detailer@localhost:5432/detailer_hub_e2e
+      - name: Keep the report when something fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7

@@ -58,6 +58,7 @@ Made for phones – the studio uses it next to the car.
 - [x] Login protection: at most 10 attempts per 15 minutes for one login from one address
 - [x] Public demo with one-click logins (owner / shift lead / employee), rebuilt from made-up data at every start
 - [x] Automated API tests (login, permissions, the protocol lock, the client link) run on GitHub Actions for every change
+- [x] End-to-end tests: a real browser (Playwright, phone-sized) clicks through the built app – logins and roles, a job from creation to “ready”, the client link, the offline block
 
 ## Tech stack
 
@@ -67,7 +68,7 @@ Made for phones – the studio uses it next to the car.
 | Backend | Node.js, Fastify, Drizzle ORM, Zod, PDFKit |
 | Database | PostgreSQL |
 | Dev tooling | Docker Compose, npm workspaces |
-| Tests | Node.js test runner, Fastify inject, GitHub Actions |
+| Tests | Node.js test runner, Fastify inject, Playwright, GitHub Actions |
 | Demo hosting | Render (app), Neon (PostgreSQL) – both free plans |
 
 ## Project structure
@@ -84,6 +85,7 @@ apps/
   web/             React PWA
     src/locales/   translations (pl, en)
     src/pages/     screens
+e2e/               end-to-end tests in a real browser (npm run test:e2e)
 docker-compose.yml PostgreSQL for local development
 ```
 
@@ -118,6 +120,15 @@ npm test
 ```
 
 They use a separate database, `detailer_hub_test`, created automatically and wiped before every test file – your own data is never touched (the tests refuse to run on a database whose name does not end with `_test`). The same tests run on GitHub for every push.
+
+The end-to-end tests open the built app in a real browser, on a phone-sized screen, and click through it the way the studio does:
+
+```bash
+npm run build
+npm run test:e2e
+```
+
+They start the app by themselves in demo mode, on its own database `detailer_hub_e2e` (the same made-up studio every time; only a database whose name ends with `_e2e` is accepted). On a computer they use the installed Google Chrome; on GitHub, Playwright installs Chromium.
 
 ### Demo data
 
