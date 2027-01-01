@@ -1,4 +1,4 @@
-# Runs on every push and pull request: checks the types, builds the app,
+# Runs on every push and pull request: lints and type-checks the code, builds the app,
 # runs the API tests and the end-to-end tests (a real browser clicking
 # through the built app), each against a throwaway PostgreSQL database.
 name: CI
@@ -38,6 +38,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Lint
+        run: npm run lint
       - name: Type check
         run: |
           npx tsc --noEmit -p apps/server

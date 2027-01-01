@@ -7,7 +7,7 @@
 // and jobs stay as they are. Running it a second time does nothing.
 // The data itself is in ../demo-data.ts.
 import { ensureDefaultOwner, STARTER_PASSWORD } from "../auth.js";
-import { db, pool } from "../db/index.js";
+import { pool } from "../db/index.js";
 import { runMigrations } from "../db/migrate.js";
 import { addDemoData, CLIENTS, EMPLOYEES, JOBS, SERVICES } from "../demo-data.js";
 

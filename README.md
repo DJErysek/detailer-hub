@@ -69,6 +69,7 @@ Made for phones – the studio uses it next to the car.
 | Database | PostgreSQL |
 | Dev tooling | Docker Compose, npm workspaces |
 | Tests | Node.js test runner, Fastify inject, Playwright, GitHub Actions |
+| Code checks | TypeScript, ESLint (typescript-eslint, React hooks rules) |
 | Demo hosting | Render (app), Neon (PostgreSQL) – both free plans |
 
 ## Project structure
@@ -112,6 +113,12 @@ It is created automatically when the database has no accounts. Right after loggi
 There is no public sign-up: accounts are created by the owner in **Team**. Every new account – and every account whose password the owner resets – gets the same starter password `a1234567890`; the user must choose their own password (typed twice) right after logging in.
 
 ### Tests
+
+Check the code for likely bugs (unused variables, wrong use of React hooks…) – GitHub runs this too:
+
+```bash
+npm run lint
+```
 
 The API tests need the database from `npm run db:up` (the server itself does not have to run):
 
